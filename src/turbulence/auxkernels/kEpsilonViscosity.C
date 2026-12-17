@@ -207,17 +207,7 @@ kEpsilonViscosity::kEpsilonViscosity(const InputParameters & params)
   // Realizable variant needs velocity gradients for strain/rotation invariants
   if (_variant == NS::KEpsilonVariant::Realizable ||
       _variant == NS::KEpsilonVariant::RealizableTwoLayer)
-  {
-    if (_u_var.wrapsType<MooseLinearVariableFV<Real>>())
-      dynamic_cast<MooseLinearVariableFV<Real> *>(&_subproblem.getStandardVariable(_tid, "u"))
-          ->computeCellGradients();
-    if (_v_var && _v_var->wrapsType<MooseLinearVariableFV<Real>>())
-      dynamic_cast<MooseLinearVariableFV<Real> *>(&_subproblem.getStandardVariable(_tid, "v"))
-          ->computeCellGradients();
-    if (_w_var && _w_var->wrapsType<MooseLinearVariableFV<Real>>())
-      dynamic_cast<MooseLinearVariableFV<Real> *>(&_subproblem.getStandardVariable(_tid, "w"))
-          ->computeCellGradients();
-  }
+    NS::requestVelocityGradients(_subproblem, _tid, params);
 }
 
 void

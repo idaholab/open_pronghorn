@@ -14,6 +14,8 @@
 #include "NavierStokesMethods.h"
 #include "LinearFVTurbulentBlended.h"
 
+#include <algorithm>
+
 registerMooseObject("OpenPronghornApp", kEpsilonTKEDSourceSink);
 
 InputParameters
@@ -264,13 +266,7 @@ kEpsilonTKEDSourceSink::kEpsilonTKEDSourceSink(const InputParameters & params)
   if (getBlockCoordSystem() == Moose::COORD_RZ)
     mooseError(name(), " is not valid on blocks that use an RZ coordinate system.");
 
-  // Strain / rotation invariants require velocity gradients
-  if (_u_var.wrapsType<MooseLinearVariableFV<Real>>())
-    requestVariableCellGradient(getParam<MooseFunctorName>("u"));
-  if (_v_var && _v_var->wrapsType<MooseLinearVariableFV<Real>>())
-    requestVariableCellGradient(getParam<MooseFunctorName>("v"));
-  if (_w_var && _w_var->wrapsType<MooseLinearVariableFV<Real>>())
-    requestVariableCellGradient(getParam<MooseFunctorName>("w"));
+  NS::requestVelocityGradients(_subproblem, _tid, params);
 
   // keep the switches struct up to date
   _switches.use_nonlinear = (_nonlinear_model != NS::NonlinearConstitutiveRelation::None);
@@ -310,6 +306,7 @@ kEpsilonTKEDSourceSink::checkTwoLayerTransportKernels() const
   // region and silently breaks the blending.
   const auto & lambda_name = getParam<MooseFunctorName>("two_layer_lambda");
 
+  const auto wall_ids = _mesh.getBoundaryIDs(_wall_boundary_names);
   const auto check_kernel = [&](const MooseObject & kernel)
   {
     const auto blended = dynamic_cast<const LinearFVTurbulentBlendedInterface *>(&kernel);
@@ -326,6 +323,13 @@ kEpsilonTKEDSourceSink::checkTwoLayerTransportKernels() const
                  "'blending_factor = ",
                  lambda_name,
                  "'.");
+    // Since we impose epsilon in the cells next to the wall, we need to make sure
+    // all the transport kernels turn off their contributions in those same cells.
+    const auto ids = _mesh.getBoundaryIDs(kernel.getParam<std::vector<BoundaryName>>("walls"));
+    if (!std::is_permutation(ids.begin(), ids.end(), wall_ids.begin(), wall_ids.end()))
+      kernel.paramError(
+          "walls", "Must match the walls of the two-layer epsilon source '", name(), "'.");
+
     if (!blended->blendingFactorName())
       kernel.paramError("blending_factor",
                         "Two-layer variants require 'blending_factor' on every epsilon transport "

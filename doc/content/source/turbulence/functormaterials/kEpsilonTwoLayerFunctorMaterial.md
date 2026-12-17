@@ -78,7 +78,9 @@ This is the one-equation viscosity of the Chen–Patel two-layer model.
 Declare the material once, and point the two-layer parameters of the other objects at its outputs.
 The kernels check that the functors they receive are outputs of a
 `kEpsilonTwoLayerFunctorMaterial`. Every transport kernel of the $\epsilon$ equation must also be a
-blended kernel that uses the same `two_layer_lambda`.
+blended kernel that uses the same `two_layer_lambda` and the same `walls` as the dissipation
+source. Transport must vanish in every cell where the source imposes the wall value.
+Both `C_mu` and `DeltaRey` must be positive.
 
 !listing test/tests/kEpsilon/special-cases/channel_ERCOFTAC_buoyant.i block=FunctorMaterials/two_layer
 

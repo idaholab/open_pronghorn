@@ -215,14 +215,7 @@ kEpsilonTKESourceSink::kEpsilonTKESourceSink(const InputParameters & params)
   if (getBlockCoordSystem() == Moose::COORD_RZ)
     mooseError(name(), " is not valid on blocks that use an RZ coordinate system.");
 
-  // Shear-strain-based production requires velocity gradients. Request them
-  // when the underlying functor is a cell-based FV variable.
-  if (_u_var.wrapsType<MooseLinearVariableFV<Real>>())
-    requestVariableCellGradient(getParam<MooseFunctorName>("u"));
-  if (_v_var && _v_var->wrapsType<MooseLinearVariableFV<Real>>())
-    requestVariableCellGradient(getParam<MooseFunctorName>("v"));
-  if (_w_var && _w_var->wrapsType<MooseLinearVariableFV<Real>>())
-    requestVariableCellGradient(getParam<MooseFunctorName>("w"));
+  NS::requestVelocityGradients(_subproblem, _tid, params);
 
   // keep the switches struct up to date
   _switches.use_nonlinear = (_nonlinear_model != NS::NonlinearConstitutiveRelation::None);

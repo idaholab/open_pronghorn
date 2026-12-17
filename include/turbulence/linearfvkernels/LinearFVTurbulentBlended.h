@@ -72,6 +72,9 @@ protected:
   void addFluxMatrixContribution();
   void addFluxRightHandSideContribution();
 
+  /// Find the active boundary condition before evaluating a one-sided flux.
+  LinearFVBoundaryCondition * setupBoundaryCondition();
+
   /// Optional blending factor
   const Moose::Functor<Real> * _blending;
 
@@ -161,6 +164,29 @@ LinearFVTurbulentBlended<Base>::addRightHandSideContribution()
 }
 
 template <class Base>
+LinearFVBoundaryCondition *
+LinearFVTurbulentBlended<Base>::setupBoundaryCondition()
+{
+  const auto & fi = *this->_current_face_info;
+  LinearFVBoundaryCondition * bc = nullptr;
+  for (const auto id : fi.boundaryIDs())
+    if (auto * candidate = this->_var.getBoundaryCondition(id))
+    {
+      if (bc && bc != candidate)
+        this->mooseError("Multiple boundary conditions for ", this->_var.name(), " on one face.");
+      bc = candidate;
+    }
+
+  // Both advection and diffusion need a BC to compute a boundary contribution.
+  if (bc)
+    bc->setupFaceData(&fi, this->_current_face_type);
+  else if (this->_force_boundary_execution)
+    this->paramError("force_boundary_execution",
+                     "Blended flux kernels require a boundary condition on every forced face.");
+  return bc;
+}
+
+template <class Base>
 void
 LinearFVTurbulentBlended<Base>::addFluxMatrixContribution()
 {
@@ -187,21 +213,14 @@ LinearFVTurbulentBlended<Base>::addFluxMatrixContribution()
       this->_matrix_contribution(1, 0) = -w * elem_matrix_contribution;
       this->_matrix_contribution(1, 1) = -w * neighbor_matrix_contribution;
     }
-    (*this->_linear_system.matrix)
-        .add_matrix(this->_matrix_contribution, this->_dof_indices.get_values());
+    for (auto * matrix : this->_matrices)
+      matrix->add_matrix(this->_matrix_contribution, this->_dof_indices.get_values());
   }
   else if (this->_current_face_type == FaceInfo::VarFaceNeighbors::ELEM ||
            this->_current_face_type == FaceInfo::VarFaceNeighbors::NEIGHBOR)
   {
-    mooseAssert(fi.boundaryIDs().size() == 1, "We should only have one boundary on every face.");
-
-    LinearFVBoundaryCondition * bc_pointer =
-        this->_var.getBoundaryCondition(*fi.boundaryIDs().begin());
-
-    if (bc_pointer || this->_force_boundary_execution)
+    if (auto * bc_pointer = setupBoundaryCondition())
     {
-      if (bc_pointer)
-        bc_pointer->setupFaceData(&fi, this->_current_face_type);
       const auto matrix_contribution = this->computeBoundaryMatrixContribution(*bc_pointer);
 
       // Internal (for the mesh) boundaries are allowed, so the owning side matters
@@ -209,7 +228,8 @@ LinearFVTurbulentBlended<Base>::addFluxMatrixContribution()
       const auto & info = elem_side ? *fi.elemInfo() : *fi.neighborInfo();
       const Real w = weight(elem_side ? fi.elemPtr() : fi.neighborPtr());
       const auto dof = info.dofIndices()[this->_sys_num][this->_var_num];
-      (*this->_linear_system.matrix).add(dof, dof, w * matrix_contribution);
+      for (auto * matrix : this->_matrices)
+        matrix->add(dof, dof, w * matrix_contribution);
     }
   }
 }
@@ -233,28 +253,23 @@ LinearFVTurbulentBlended<Base>::addFluxRightHandSideContribution()
     if (this->hasBlocks(fi.neighborInfo()->subdomain_id()))
       this->_rhs_contribution(1) = weight(fi.neighborPtr()) * neighbor_rhs_contribution;
 
-    (*this->_linear_system.rhs)
-        .add_vector(this->_rhs_contribution.get_values().data(), this->_dof_indices.get_values());
+    for (auto * vector : this->_vectors)
+      vector->add_vector(this->_rhs_contribution.get_values().data(),
+                         this->_dof_indices.get_values());
   }
   else if (this->_current_face_type == FaceInfo::VarFaceNeighbors::ELEM ||
            this->_current_face_type == FaceInfo::VarFaceNeighbors::NEIGHBOR)
   {
-    mooseAssert(fi.boundaryIDs().size() == 1, "We should only have one boundary on every face.");
-
-    LinearFVBoundaryCondition * bc_pointer =
-        this->_var.getBoundaryCondition(*fi.boundaryIDs().begin());
-
-    if (bc_pointer || this->_force_boundary_execution)
+    if (auto * bc_pointer = setupBoundaryCondition())
     {
-      if (bc_pointer)
-        bc_pointer->setupFaceData(&fi, this->_current_face_type);
       const auto rhs_contribution = this->computeBoundaryRHSContribution(*bc_pointer);
 
       const bool elem_side = this->_current_face_type == FaceInfo::VarFaceNeighbors::ELEM;
       const auto & info = elem_side ? *fi.elemInfo() : *fi.neighborInfo();
       const Real w = weight(elem_side ? fi.elemPtr() : fi.neighborPtr());
       const auto dof = info.dofIndices()[this->_sys_num][this->_var_num];
-      (*this->_linear_system.rhs).add(dof, w * rhs_contribution);
+      for (auto * vector : this->_vectors)
+        vector->add(dof, w * rhs_contribution);
     }
   }
 }

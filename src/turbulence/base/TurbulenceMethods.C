@@ -11,6 +11,7 @@
 #include "SystemBase.h"
 #include "kEpsilonTwoLayerFunctorMaterial.h"
 #include "LinearFVFluxKernel.h"
+#include "MooseLinearVariableFV.h"
 #include "LinearFVTimeDerivative.h"
 #include "TheWarehouse.h"
 #include "libmesh/utility.h"
@@ -244,6 +245,23 @@ computeGprime(const Real D,
   // 2 mu k / d^2 = rho eps_wall: molecular viscosity (Lien et al. 1996)
   const Real term = Gk + 2.0 * mu * k / (d * d);
   return D * f2 * term * std::exp(-E * Re_d * Re_d);
+}
+
+void
+requestVelocityGradients(SubProblem & problem, THREAD_ID tid, const InputParameters & params)
+{
+  // We may get a RawValueFunctor when we ask for a non-AD functor. In that case we
+  // need to look up the variable by name to request its gradients. On orthogonal
+  // meshes the diffusion kernel may not have requested them for us.
+  for (const auto component : {"u", "v", "w"})
+    if (params.isParamValid(component))
+    {
+      const auto & name = params.get<MooseFunctorName>(component);
+      if (problem.hasVariable(name))
+        if (auto * var =
+                dynamic_cast<MooseLinearVariableFV<Real> *>(&problem.getVariable(tid, name)))
+          var->requestCellGradients();
+    }
 }
 
 RankTwoTensor

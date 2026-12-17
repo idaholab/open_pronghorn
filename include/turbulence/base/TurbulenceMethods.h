@@ -299,6 +299,9 @@ Real computeGprime(const Real D,
                    const Real d,
                    const Real Re_d);
 
+/// Request gradients for velocity components provided by linear FV variables.
+void requestVelocityGradients(SubProblem & problem, THREAD_ID tid, const InputParameters & params);
+
 /**
  * Utility function to compute velocity gradient tensor in multiple dimensions.
  *

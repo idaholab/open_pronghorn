@@ -25,7 +25,8 @@ kEpsilonTwoLayerFunctorMaterial::validParams()
   params.addRequiredParam<MooseFunctorName>(NS::mu, "Dynamic viscosity.");
   params.addRequiredParam<MooseFunctorName>("wall_distance", "Distance to the closest wall.");
 
-  params.addParam<Real>("C_mu", 0.09, "Turbulent kinetic energy closure constant C_mu.");
+  params.addRangeCheckedParam<Real>(
+      "C_mu", 0.09, "C_mu > 0", "Turbulent kinetic energy closure constant C_mu.");
 
   MooseEnum two_layer_flavor("Wolfstein NorrisReynolds", "Wolfstein");
   params.addParam<MooseEnum>("two_layer_flavor",
@@ -36,7 +37,8 @@ kEpsilonTwoLayerFunctorMaterial::validParams()
                         60.0,
                         "Wall-distance Reynolds number below which the flow is considered "
                         "viscosity affected.");
-  params.addParam<Real>("DeltaRey", 10.0, "Width of the blending region in Reynolds number.");
+  params.addRangeCheckedParam<Real>(
+      "DeltaRey", 10.0, "DeltaRey > 0", "Width of the blending region in Reynolds number.");
 
   params.addParam<MooseFunctorName>(
       "two_layer_lambda", "two_layer_lambda", "Name of the blending factor functor (0..1).");
