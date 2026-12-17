@@ -1,0 +1,14 @@
+[Tests]
+  [couette_071]
+    type = CSVDiff
+    csvdiff = couette_csv_profile_FINAL.csv
+    abs_zero = 1e-8
+    rel_err = 1e-5
+    max_threads = 1
+    input = couette.i
+    issues = '#90'
+    design = 'couette.md'
+    requirement = 'The two-layer k-epsilon model shall reproduce the mean velocity and wall shear of turbulent plane Couette flow at Re = 1300 within the specified DNS comparison tolerances.'
+    validation_test = 'couette.py'
+  []
+[]
