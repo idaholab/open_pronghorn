@@ -238,6 +238,9 @@ def make_cli_args(p, file_base: str) -> str:
     if use_yap:
         args.append("LinearFVKernels/TKED_source_sink/use_yap=true")
 
+    if variant.startswith("Realizable"):
+        args.extend(["sigma_eps=1.2", "C2_eps=1.9"])
+
     # Output base so CSVs are unique per permutation
     args.append(f"Outputs/file_base={file_base}")
 

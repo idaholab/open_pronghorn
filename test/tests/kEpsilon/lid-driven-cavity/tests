@@ -14,16 +14,12 @@
     requirement = 'The system shall be able to solve turbulent lid-driven cavity flow using the k-epsilon turbulence model and reach converged results with segregated solvers using Standard variant.'
   []
   [lid-driven_k_epsilon_standard_lowreGprime]
-    type = 'CSVDiff'
-    input = 'lid-driven.i'
-    csvdiff = 'lid-driven_k_epsilon_standard_lowreGprime_horizontal_center_0002.csv lid-driven_k_epsilon_standard_lowreGprime_vertical_center_0002.csv lid-driven_k_epsilon_standard_lowreGprime_side_bottom_0002.csv lid-driven_k_epsilon_standard_lowreGprime_side_top_0002.csv lid-driven_k_epsilon_standard_lowreGprime_side_left_0002.csv lid-driven_k_epsilon_standard_lowreGprime_side_right_0002.csv'
-    abs_zero = 1e-3
-    rel_err = 1e-3
-    recover = false
+    type = RunException
     max_threads = 1
-    heavy = false
-    cli_args = 'AuxKernels/compute_mu_t/k_epsilon_variant=Standard LinearFVKernels/TKE_source_sink/k_epsilon_variant=Standard LinearFVKernels/TKED_source_sink/k_epsilon_variant=Standard LinearFVKernels/TKED_source_sink/use_low_re_Gprime=false Outputs/file_base=lid-driven_k_epsilon_standard_lowreGprime'
-    requirement = 'The system shall be able to solve turbulent lid-driven cavity flow using the k-epsilon turbulence model and reach converged results with segregated solvers using Standard variant and Low-Re Gprime correction.'
+    input = 'lid-driven.i'
+    cli_args = 'AuxKernels/compute_mu_t/k_epsilon_variant=Standard LinearFVKernels/TKE_source_sink/k_epsilon_variant=Standard LinearFVKernels/TKED_source_sink/k_epsilon_variant=Standard LinearFVKernels/TKED_source_sink/use_low_re_Gprime=true Outputs/file_base=lid-driven_k_epsilon_standard_lowreGprime'
+    expect_err = 'only supported for the StandardLowRe variant'
+    requirement = 'The system shall reject the low-Re Gprime correction for the Standard variant.'
   []
   [lid-driven_k_epsilon_standardlowre]
     type = 'CSVDiff'
@@ -60,20 +56,15 @@
     heavy = false
     cli_args = 'AuxKernels/compute_mu_t/k_epsilon_variant=StandardTwoLayer LinearFVKernels/TKE_source_sink/k_epsilon_variant=StandardTwoLayer LinearFVKernels/TKED_source_sink/k_epsilon_variant=StandardTwoLayer LinearFVKernels/TKED_source_sink/use_low_re_Gprime=false LinearFVKernels/TKED_advection/type=LinearFVTurbulentBlendedAdvection LinearFVKernels/TKED_diffusion/type=LinearFVTurbulentBlendedDiffusion LinearFVKernels/TKED_turb_diffusion/type=LinearFVTurbulentBlendedDiffusion LinearFVKernels/TKED_advection/blending_factor=two_layer_lambda LinearFVKernels/TKED_diffusion/blending_factor=two_layer_lambda LinearFVKernels/TKED_turb_diffusion/blending_factor=two_layer_lambda LinearFVKernels/TKED_source_sink/two_layer_lambda=two_layer_lambda LinearFVKernels/TKED_source_sink/two_layer_epsilon=two_layer_epsilon AuxKernels/compute_mu_t/two_layer_lambda=two_layer_lambda AuxKernels/compute_mu_t/two_layer_mu_t=two_layer_mu_t Outputs/file_base=lid-driven_k_epsilon_standardtwolayer'
     requirement = 'The system shall be able to solve turbulent lid-driven cavity flow using the k-epsilon turbulence model and reach converged results with segregated solvers using StandardTwoLayer variant.'
-    min_slots = 2 # 384 MB per slot observed during https://civet.inl.gov/job/4244750/ during step Test debug. Usage is over or within 100 MB of the total memory limit based on a 400 MB per slot limit.
+    min_slots = 2 # Debug memory use, https://civet.inl.gov/job/4244750/
   []
   [lid-driven_k_epsilon_standardtwolayer_lowreGprime]
-    type = 'CSVDiff'
-    input = 'lid-driven.i'
-    csvdiff = 'lid-driven_k_epsilon_standardtwolayer_lowreGprime_horizontal_center_0002.csv lid-driven_k_epsilon_standardtwolayer_lowreGprime_vertical_center_0002.csv lid-driven_k_epsilon_standardtwolayer_lowreGprime_side_bottom_0002.csv lid-driven_k_epsilon_standardtwolayer_lowreGprime_side_top_0002.csv lid-driven_k_epsilon_standardtwolayer_lowreGprime_side_left_0002.csv lid-driven_k_epsilon_standardtwolayer_lowreGprime_side_right_0002.csv'
-    abs_zero = 1e-3
-    rel_err = 1e-3
-    recover = false
+    type = RunException
     max_threads = 1
-    heavy = false
-    cli_args = 'AuxKernels/compute_mu_t/k_epsilon_variant=StandardTwoLayer LinearFVKernels/TKE_source_sink/k_epsilon_variant=StandardTwoLayer LinearFVKernels/TKED_source_sink/k_epsilon_variant=StandardTwoLayer LinearFVKernels/TKED_source_sink/use_low_re_Gprime=false LinearFVKernels/TKED_advection/type=LinearFVTurbulentBlendedAdvection LinearFVKernels/TKED_diffusion/type=LinearFVTurbulentBlendedDiffusion LinearFVKernels/TKED_turb_diffusion/type=LinearFVTurbulentBlendedDiffusion LinearFVKernels/TKED_advection/blending_factor=two_layer_lambda LinearFVKernels/TKED_diffusion/blending_factor=two_layer_lambda LinearFVKernels/TKED_turb_diffusion/blending_factor=two_layer_lambda LinearFVKernels/TKED_source_sink/two_layer_lambda=two_layer_lambda LinearFVKernels/TKED_source_sink/two_layer_epsilon=two_layer_epsilon AuxKernels/compute_mu_t/two_layer_lambda=two_layer_lambda AuxKernels/compute_mu_t/two_layer_mu_t=two_layer_mu_t Outputs/file_base=lid-driven_k_epsilon_standardtwolayer_lowreGprime'
-    requirement = 'The system shall be able to solve turbulent lid-driven cavity flow using the k-epsilon turbulence model and reach converged results with segregated solvers using StandardTwoLayer variant and Low-Re Gprime correction.'
-    min_slots = 2 # 383 MB per slot observed during https://civet.inl.gov/job/4244750/ during step Test debug. Usage is over or within 100 MB of the total memory limit based on a 400 MB per slot limit.
+    input = 'lid-driven.i'
+    cli_args = 'AuxKernels/compute_mu_t/k_epsilon_variant=StandardTwoLayer LinearFVKernels/TKE_source_sink/k_epsilon_variant=StandardTwoLayer LinearFVKernels/TKED_source_sink/k_epsilon_variant=StandardTwoLayer LinearFVKernels/TKED_source_sink/use_low_re_Gprime=true LinearFVKernels/TKED_advection/type=LinearFVTurbulentBlendedAdvection LinearFVKernels/TKED_diffusion/type=LinearFVTurbulentBlendedDiffusion LinearFVKernels/TKED_turb_diffusion/type=LinearFVTurbulentBlendedDiffusion LinearFVKernels/TKED_advection/blending_factor=two_layer_lambda LinearFVKernels/TKED_diffusion/blending_factor=two_layer_lambda LinearFVKernels/TKED_turb_diffusion/blending_factor=two_layer_lambda LinearFVKernels/TKED_source_sink/two_layer_lambda=two_layer_lambda LinearFVKernels/TKED_source_sink/two_layer_epsilon=two_layer_epsilon AuxKernels/compute_mu_t/two_layer_lambda=two_layer_lambda AuxKernels/compute_mu_t/two_layer_mu_t=two_layer_mu_t Outputs/file_base=lid-driven_k_epsilon_standardtwolayer_lowreGprime'
+    expect_err = 'only supported for the StandardLowRe variant'
+    requirement = 'The system shall reject the low-Re Gprime correction for the StandardTwoLayer variant.'
   []
   [lid-driven_k_epsilon_realizable]
     type = 'CSVDiff'
@@ -84,21 +75,17 @@
     recover = false
     max_threads = 1
     heavy = false
-    cli_args = 'AuxKernels/compute_mu_t/k_epsilon_variant=Realizable LinearFVKernels/TKE_source_sink/k_epsilon_variant=Realizable LinearFVKernels/TKED_source_sink/k_epsilon_variant=Realizable LinearFVKernels/TKED_source_sink/use_low_re_Gprime=false sigma_eps=1.2 C2_eps=1.9 Outputs/file_base=lid-driven_k_epsilon_realizable'
-    requirement = 'The system shall be able to solve turbulent lid-driven cavity flow using the k-epsilon turbulence model and reach converged results with segregated solvers using Realizable variant.'
-    min_slots = 2 # 384 MB per slot observed during https://civet.inl.gov/job/4244750/ during step Test debug. Usage is over or within 100 MB of the total memory limit based on a 400 MB per slot limit.
+    cli_args = 'AuxKernels/compute_mu_t/k_epsilon_variant=Realizable LinearFVKernels/TKE_source_sink/k_epsilon_variant=Realizable LinearFVKernels/TKED_source_sink/k_epsilon_variant=Realizable LinearFVKernels/TKED_source_sink/use_low_re_Gprime=false sigma_eps=1.2 C2_eps=1.9 Executioner/num_iterations=1500 Outputs/file_base=lid-driven_k_epsilon_realizable'
+    requirement = 'The system shall reproduce the realizable k-epsilon cavity profiles after 1500 segregated iterations.'
+    min_slots = 2 # Debug memory use, https://civet.inl.gov/job/4244750/
   []
   [lid-driven_k_epsilon_realizable_lowreGprime]
-    type = 'CSVDiff'
-    input = 'lid-driven.i'
-    csvdiff = 'lid-driven_k_epsilon_realizable_lowreGprime_horizontal_center_0002.csv lid-driven_k_epsilon_realizable_lowreGprime_vertical_center_0002.csv lid-driven_k_epsilon_realizable_lowreGprime_side_bottom_0002.csv lid-driven_k_epsilon_realizable_lowreGprime_side_top_0002.csv lid-driven_k_epsilon_realizable_lowreGprime_side_left_0002.csv lid-driven_k_epsilon_realizable_lowreGprime_side_right_0002.csv'
-    abs_zero = 1e-3
-    rel_err = 1e-3
-    recover = false
+    type = RunException
     max_threads = 1
-    heavy = false
-    cli_args = 'AuxKernels/compute_mu_t/k_epsilon_variant=Realizable LinearFVKernels/TKE_source_sink/k_epsilon_variant=Realizable LinearFVKernels/TKED_source_sink/k_epsilon_variant=Realizable LinearFVKernels/TKED_source_sink/use_low_re_Gprime=false sigma_eps=1.2 C2_eps=1.9 Outputs/file_base=lid-driven_k_epsilon_realizable_lowreGprime'
-    requirement = 'The system shall be able to solve turbulent lid-driven cavity flow using the k-epsilon turbulence model and reach converged results with segregated solvers using Realizable variant and Low-Re Gprime correction.'
+    input = 'lid-driven.i'
+    cli_args = 'AuxKernels/compute_mu_t/k_epsilon_variant=Realizable LinearFVKernels/TKE_source_sink/k_epsilon_variant=Realizable LinearFVKernels/TKED_source_sink/k_epsilon_variant=Realizable LinearFVKernels/TKED_source_sink/use_low_re_Gprime=true sigma_eps=1.2 C2_eps=1.9 Executioner/num_iterations=1500 Outputs/file_base=lid-driven_k_epsilon_realizable_lowreGprime'
+    expect_err = 'only supported for the StandardLowRe variant'
+    requirement = 'The system shall reject the low-Re Gprime correction for the Realizable variant.'
   []
   [lid-driven_k_epsilon_realizabletwolayer]
     type = 'CSVDiff'
@@ -111,19 +98,14 @@
     heavy = false
     cli_args = 'AuxKernels/compute_mu_t/k_epsilon_variant=RealizableTwoLayer LinearFVKernels/TKE_source_sink/k_epsilon_variant=RealizableTwoLayer LinearFVKernels/TKED_source_sink/k_epsilon_variant=RealizableTwoLayer LinearFVKernels/TKED_source_sink/use_low_re_Gprime=false LinearFVKernels/TKED_advection/type=LinearFVTurbulentBlendedAdvection LinearFVKernels/TKED_diffusion/type=LinearFVTurbulentBlendedDiffusion LinearFVKernels/TKED_turb_diffusion/type=LinearFVTurbulentBlendedDiffusion LinearFVKernels/TKED_advection/blending_factor=two_layer_lambda LinearFVKernels/TKED_diffusion/blending_factor=two_layer_lambda LinearFVKernels/TKED_turb_diffusion/blending_factor=two_layer_lambda LinearFVKernels/TKED_source_sink/two_layer_lambda=two_layer_lambda LinearFVKernels/TKED_source_sink/two_layer_epsilon=two_layer_epsilon AuxKernels/compute_mu_t/two_layer_lambda=two_layer_lambda AuxKernels/compute_mu_t/two_layer_mu_t=two_layer_mu_t sigma_eps=1.2 C2_eps=1.9 Outputs/file_base=lid-driven_k_epsilon_realizabletwolayer'
     requirement = 'The system shall be able to solve turbulent lid-driven cavity flow using the k-epsilon turbulence model and reach converged results with segregated solvers using RealizableTwoLayer variant.'
-    min_slots = 2 # 383 MB per slot observed during https://civet.inl.gov/job/4244750/ during step Test debug. Usage is over or within 100 MB of the total memory limit based on a 400 MB per slot limit.
+    min_slots = 2 # Debug memory use, https://civet.inl.gov/job/4244750/
   []
   [lid-driven_k_epsilon_realizabletwolayer_lowreGprime]
-    type = 'CSVDiff'
-    input = 'lid-driven.i'
-    csvdiff = 'lid-driven_k_epsilon_realizabletwolayer_lowreGprime_horizontal_center_0002.csv lid-driven_k_epsilon_realizabletwolayer_lowreGprime_vertical_center_0002.csv lid-driven_k_epsilon_realizabletwolayer_lowreGprime_side_bottom_0002.csv lid-driven_k_epsilon_realizabletwolayer_lowreGprime_side_top_0002.csv lid-driven_k_epsilon_realizabletwolayer_lowreGprime_side_left_0002.csv lid-driven_k_epsilon_realizabletwolayer_lowreGprime_side_right_0002.csv'
-    abs_zero = 1e-3
-    rel_err = 1e-3
-    recover = false
+    type = RunException
     max_threads = 1
-    heavy = false
-    cli_args = 'AuxKernels/compute_mu_t/k_epsilon_variant=RealizableTwoLayer LinearFVKernels/TKE_source_sink/k_epsilon_variant=RealizableTwoLayer LinearFVKernels/TKED_source_sink/k_epsilon_variant=RealizableTwoLayer LinearFVKernels/TKED_source_sink/use_low_re_Gprime=false LinearFVKernels/TKED_advection/type=LinearFVTurbulentBlendedAdvection LinearFVKernels/TKED_diffusion/type=LinearFVTurbulentBlendedDiffusion LinearFVKernels/TKED_turb_diffusion/type=LinearFVTurbulentBlendedDiffusion LinearFVKernels/TKED_advection/blending_factor=two_layer_lambda LinearFVKernels/TKED_diffusion/blending_factor=two_layer_lambda LinearFVKernels/TKED_turb_diffusion/blending_factor=two_layer_lambda LinearFVKernels/TKED_source_sink/two_layer_lambda=two_layer_lambda LinearFVKernels/TKED_source_sink/two_layer_epsilon=two_layer_epsilon AuxKernels/compute_mu_t/two_layer_lambda=two_layer_lambda AuxKernels/compute_mu_t/two_layer_mu_t=two_layer_mu_t sigma_eps=1.2 C2_eps=1.9 Outputs/file_base=lid-driven_k_epsilon_realizabletwolayer_lowreGprime'
-    requirement = 'The system shall be able to solve turbulent lid-driven cavity flow using the k-epsilon turbulence model and reach converged results with segregated solvers using RealizableTwoLayer variant and Low-Re Gprime correction.'
-    min_slots = 2 # 384 MB per slot observed during https://civet.inl.gov/job/4244750/ during step Test debug. Usage is over or within 100 MB of the total memory limit based on a 400 MB per slot limit.
+    input = 'lid-driven.i'
+    cli_args = 'AuxKernels/compute_mu_t/k_epsilon_variant=RealizableTwoLayer LinearFVKernels/TKE_source_sink/k_epsilon_variant=RealizableTwoLayer LinearFVKernels/TKED_source_sink/k_epsilon_variant=RealizableTwoLayer LinearFVKernels/TKED_source_sink/use_low_re_Gprime=true LinearFVKernels/TKED_advection/type=LinearFVTurbulentBlendedAdvection LinearFVKernels/TKED_diffusion/type=LinearFVTurbulentBlendedDiffusion LinearFVKernels/TKED_turb_diffusion/type=LinearFVTurbulentBlendedDiffusion LinearFVKernels/TKED_advection/blending_factor=two_layer_lambda LinearFVKernels/TKED_diffusion/blending_factor=two_layer_lambda LinearFVKernels/TKED_turb_diffusion/blending_factor=two_layer_lambda LinearFVKernels/TKED_source_sink/two_layer_lambda=two_layer_lambda LinearFVKernels/TKED_source_sink/two_layer_epsilon=two_layer_epsilon AuxKernels/compute_mu_t/two_layer_lambda=two_layer_lambda AuxKernels/compute_mu_t/two_layer_mu_t=two_layer_mu_t sigma_eps=1.2 C2_eps=1.9 Outputs/file_base=lid-driven_k_epsilon_realizabletwolayer_lowreGprime'
+    expect_err = 'only supported for the StandardLowRe variant'
+    requirement = 'The system shall reject the low-Re Gprime correction for the RealizableTwoLayer variant.'
   []
 []

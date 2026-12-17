@@ -441,7 +441,7 @@ use_yap             = false
   pressure_variable_relaxation = 0.3
   turbulence_equation_relaxation = '0.2 0.2'
   turbulence_field_relaxation = '0.2 0.2'
-  num_iterations = 1000
+  num_iterations = 2500
   pressure_absolute_tolerance = 1e-7
   momentum_absolute_tolerance = 1e-7
   turbulence_absolute_tolerance = '1e-7 1e-7'
@@ -458,7 +458,7 @@ use_yap             = false
   turbulence_l_max_its = 30
 
   print_fields = false
-  continue_on_max_its = true
+  continue_on_max_its = false
 []
 
 [Outputs]
