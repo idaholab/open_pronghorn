@@ -679,8 +679,10 @@ kEpsilonTKEDSourceSink::computeBulkPe(const Moose::ElemArg & elem_arg,
   {
     case NS::KEpsilonVariant::Standard:
     {
-      // Match old LinearFVTKEDSourceSink for Standard:
-      Pe = Gk + Gnl + C3_eps_local * Gb;
+      // Match old LinearFVTKEDSourceSink for Standard: apply the C_pl limiter on G_k
+      const Real production_limit = _C_pl * rho * eps;
+      const Real Gk_limited = std::min(Gk, production_limit);
+      Pe = Gk_limited + Gnl + C3_eps_local * Gb;
       break;
     }
 

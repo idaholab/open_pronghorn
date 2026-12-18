@@ -214,7 +214,9 @@ python/MooseDocs/test/output
 !**/doc/content/**/*.jpeg
 !**/doc/content/**/*.gif
 !**/doc/content/**/*.png
-/doc/content/media/validation/free_flow/isothermal/ercoftac_071_couette/profile.png
+/doc/content/media/validation/free_flow/isothermal/ercoftac_071_couette/couette_profile.png
+/doc/content/media/validation/free_flow/isothermal/ercoftac_071_couette/couette_icon.png
+/doc/content/media/validation/free_flow/isothermal/ercoftac_071_couette/couette_performance.png
 !**/doc/content/**/*.svg
 !**/doc/content/**/*.ogg
 !**/doc/content/**/*.webm

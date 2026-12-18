@@ -72,11 +72,11 @@ kEpsilonTwoLayerFunctorMaterial::kEpsilonTwoLayerFunctorMaterial(const InputPara
   };
 
   addFunctorProperty<Real>(
-      "two_layer_lambda",
+      getParam<MooseFunctorName>("two_layer_lambda"),
       [this, lengths](const auto & r, const auto & t)
       { return NS::twoLayerBlendingFactor(lengths(r, t).first, _Rey_star, _DeltaRey); });
 
-  addFunctorProperty<Real>("two_layer_epsilon",
+  addFunctorProperty<Real>(getParam<MooseFunctorName>("two_layer_epsilon"),
                            [this, lengths](const auto & r, const auto & t)
                            {
                              const Real k = std::max(_k(r, t), 0.0);
@@ -84,7 +84,7 @@ kEpsilonTwoLayerFunctorMaterial::kEpsilonTwoLayerFunctorMaterial(const InputPara
                              return std::pow(k, 1.5) / std::max(tl.l_eps, 1e-20);
                            });
 
-  addFunctorProperty<Real>("two_layer_mu_t",
+  addFunctorProperty<Real>(getParam<MooseFunctorName>("two_layer_mu_t"),
                            [this, lengths](const auto & r, const auto & t)
                            { return lengths(r, t).second.mu_ratio * _mu(r, t); });
 }

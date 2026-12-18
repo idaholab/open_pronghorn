@@ -5,8 +5,18 @@ from TestHarness.validation import ValidationCase
 
 
 class TestCase(ValidationCase):
+    @staticmethod
+    def validParams():
+        params = ValidationCase.validParams()
+        params.addParam(
+            "profile_csv",
+            "couette_csv_profile_FINAL.csv",
+            "Velocity profile written by this variant of the case",
+        )
+        return params
+
     def getOutputFiles(self):
-        return ["couette_csv_profile_FINAL.csv"]
+        return [str(self.getParam("profile_csv"))]
 
     def testValidation(self):
         data = np.genfromtxt(self.getOutputFiles()[0], delimiter=",", names=True)
@@ -26,6 +36,15 @@ class TestCase(ValidationCase):
             "RMS error in wall-relative velocity normalized by plate speed",
             "-",
             bounds=(0.0, 0.01),
+        )
+        # The RMS can hide a local deviation, which for the two-layer models
+        # appears in the buffer layer. Allow 2% of the plate speed at any point.
+        self.addScalarData(
+            "velocity_max_error",
+            np.max(np.abs(errors)),
+            "Maximum error in wall-relative velocity normalized by plate speed",
+            "-",
+            bounds=(0.0, 0.02),
         )
         # At each wall mu_t = 0. With h = U_w = 1, Re_tau^2 = Re * |du/dy|.
         slopes = np.diff(u)[[0, -1]] / np.diff(y)[[0, -1]]

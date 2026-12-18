@@ -4,6 +4,8 @@ Re = 1300
 mu = '${fparse 1 / Re}'
 walls = 'bottom top'
 ny = 100
+sigma_k = 1.0
+sigma_eps = 1.3
 
 [Mesh]
   type = GeneratedMesh
@@ -57,33 +59,36 @@ ny = 100
     type = RhieChowMassFlux
     pressure = pressure
     p_diffusion_kernel = p_diffusion
+    pressure_projection_method = consistent
+  []
+[]
+
+[FVInterpolationMethods]
+  [upwind]
+    type = FVAdvectedUpwind
   []
 []
 
 # The mean fields depend only on y and v = 0, so all advection terms vanish.
 [LinearFVKernels]
-  [u_diffusion]
-    type = LinearFVDiffusion
+  [u_advection_stress]
+    type = LinearWCNSFVMomentumFlux
     variable = vel_x
-    diffusion_coeff = ${mu}
+    momentum_component = x
+    mu = mu_eff
+    rhie_chow_user_object = rc
+    advected_interp_method_name = upwind
+    use_deviatoric_terms = true
     use_nonorthogonal_correction = false
   []
-  [u_turbulent_diffusion]
-    type = LinearFVDiffusion
-    variable = vel_x
-    diffusion_coeff = mu_t
-    use_nonorthogonal_correction = false
-  []
-  [v_diffusion]
-    type = LinearFVDiffusion
+  [v_advection_stress]
+    type = LinearWCNSFVMomentumFlux
     variable = vel_y
-    diffusion_coeff = ${mu}
-    use_nonorthogonal_correction = false
-  []
-  [v_turbulent_diffusion]
-    type = LinearFVDiffusion
-    variable = vel_y
-    diffusion_coeff = mu_t
+    momentum_component = y
+    mu = mu_eff
+    rhie_chow_user_object = rc
+    advected_interp_method_name = upwind
+    use_deviatoric_terms = true
     use_nonorthogonal_correction = false
   []
   [u_pressure]
@@ -113,13 +118,7 @@ ny = 100
   [k_diffusion]
     type = LinearFVTurbulentDiffusion
     variable = k
-    diffusion_coeff = ${mu}
-    use_nonorthogonal_correction = false
-  []
-  [k_turbulent_diffusion]
-    type = LinearFVTurbulentDiffusion
-    variable = k
-    diffusion_coeff = mu_t
+    diffusion_coeff = mu_eff_k
     use_nonorthogonal_correction = false
   []
   [k_source]
@@ -132,16 +131,7 @@ ny = 100
   [eps_diffusion]
     type = LinearFVTurbulentBlendedDiffusion
     variable = eps
-    diffusion_coeff = ${mu}
-    use_nonorthogonal_correction = false
-    walls = ${walls}
-    blending_factor = two_layer_lambda
-  []
-  [eps_turbulent_diffusion]
-    type = LinearFVTurbulentBlendedDiffusion
-    variable = eps
-    diffusion_coeff = mu_t
-    scaling_coeff = 1.3
+    diffusion_coeff = mu_eff_eps
     use_nonorthogonal_correction = false
     walls = ${walls}
     blending_factor = two_layer_lambda
@@ -222,6 +212,24 @@ ny = 100
 []
 
 [FunctorMaterials]
+  [mu_eff]
+    type = FunctorEffectiveDynamicViscosity
+    property_name = mu_eff
+    mu_t = mu_t
+    mu_t_inverse_factor = 1
+  []
+  [mu_eff_k]
+    type = FunctorEffectiveDynamicViscosity
+    property_name = mu_eff_k
+    mu_t = mu_t
+    mu_t_inverse_factor = ${sigma_k}
+  []
+  [mu_eff_eps]
+    type = FunctorEffectiveDynamicViscosity
+    property_name = mu_eff_eps
+    mu_t = mu_t
+    mu_t_inverse_factor = ${sigma_eps}
+  []
   [two_layer]
     type = kEpsilonTwoLayerFunctorMaterial
     tke = k
@@ -235,7 +243,8 @@ ny = 100
   momentum_systems = 'u_sys v_sys'
   pressure_system = p_sys
   turbulence_systems = 'k_sys eps_sys'
-  momentum_equation_relaxation = 1
+  momentum_equation_relaxation = 0.9
+  pressure_variable_relaxation = 1
   turbulence_equation_relaxation = '1 1'
   turbulence_field_relaxation = '0.4 0.4'
   momentum_absolute_tolerance = 1e-9
