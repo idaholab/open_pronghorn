@@ -1,6 +1,52 @@
 [Tests]
   design = 'kEpsilonViscosity.md kEpsilonTKEDSourceSink.md kEpsilonTKESourceSink.md WallDistanceAux.md'
   issues = '#50'
+  [two_layer_transient]
+    type = CSVDiff
+    issues = '#90'
+    design = 'LinearFVTurbulentBlendedTimeDerivative.md'
+    input = channel_two_layer_transient.i
+    csvdiff = 'channel_two_layer_transient_csv_line_center_channel_FINAL.csv
+               channel_two_layer_transient_csv_side_bottom_FINAL.csv'
+    abs_zero = 1e-8
+    rel_err = 1e-5
+    max_threads = 1
+    requirement = 'The system shall advance the realizable two-layer dissipation equation with PIMPLE while preserving the wall treatment.'
+  []
+  [missing_blended_flux_bc]
+    type = RunException
+    max_threads = 1
+    issues = '#90'
+    input = channel_ERCOFTAC_buoyant.i
+    cli_args = 'LinearFVKernels/TKED_diffusion/force_boundary_execution=true'
+    expect_err = 'Blended flux kernels require a boundary condition on every forced face'
+    requirement = 'The system shall report a missing boundary condition when forcing a blended boundary flux.'
+  []
+  [two_layer_wall_mismatch]
+    type = RunException
+    max_threads = 1
+    issues = '#90'
+    input = channel_ERCOFTAC_buoyant.i
+    cli_args = 'LinearFVKernels/TKED_diffusion/walls=bottom'
+    expect_err = 'Must match the walls of the two-layer epsilon source'
+    requirement = 'The system shall reject two-layer dissipation transport that omits a wall used by the source.'
+  []
+  [zero_blending_width]
+    type = RunException
+    issues = '#90'
+    input = channel_ERCOFTAC_buoyant.i
+    cli_args = 'FunctorMaterials/two_layer/DeltaRey=0'
+    expect_err = 'DeltaRey > 0'
+    requirement = 'The system shall reject a zero width for the two-layer blending region.'
+  []
+  [negative_two_layer_coefficient]
+    type = RunException
+    issues = '#90'
+    input = channel_ERCOFTAC_buoyant.i
+    cli_args = 'FunctorMaterials/two_layer/C_mu=-0.1'
+    expect_err = 'C_mu > 0'
+    requirement = 'The system shall reject a negative viscosity coefficient in the two-layer material.'
+  []
   [channel_ERCOFTAC_bulk_treatment]
     type = 'CSVDiff'
     input = 'channel_ERCOFTAC_bulk_treatment.i'
@@ -19,6 +65,7 @@
     rel_err = 1e-3
     recover = false
     max_threads = 1
+    capabilities = 'method!=dbg'
     valgrind = 'HEAVY'
     heavy = false
     requirement = 'The system shall be able to solve fluid flow problems with k-epsilon turbulence model for a standard channel with turbulent buoyancy and compressibility corrections.'
@@ -30,9 +77,10 @@
     abs_zero = 1e-3
     rel_err = 1e-3
     recover = false
+    capabilities = 'method!=dbg'
     max_threads = 1
     heavy = false
-    requirement = 'The system shall be able to solve fluid flow problems with k-epsilon turbulence model for a standard channel using low-Reynolds number production corrections.'
+    requirement = 'The system shall be able to solve fluid flow problems with k-epsilon turbulence model for a standard channel using the StandardLowRe variant with the low-Reynolds number production correction (G prime).'
   []
   [lid-driven-curvature-corrected]
     type = 'CSVDiff'

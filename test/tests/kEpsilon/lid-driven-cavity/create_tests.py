@@ -3,18 +3,19 @@ Generate a MOOSE tests file for k-epsilon permutations on the lid-driven cavity.
 
 Permutations are done over:
   - k_epsilon_variant
-  - use_low_re_Gprime (applied only for StandardLowRe due to kernel rail-guards)
+  - use_low_re_Gprime (rejected outside StandardLowRe)
 
 We explicitly do NOT vary:
   - two_layer_flavor
   - nonlinear_model
   - use_yap
-  - curvature_model
+  - use_curvature_correction
 
 Each test:
   - Uses 'lid-driven.i' as input
   - Sets cli_args to control the turbulence knobs and Outputs/file_base
-  - Compares against CSV files named:
+  - Checks unsupported combinations for an input error
+  - Compares supported combinations against CSV files named:
 
       lid-driven_k_epsilon_<variant_token>[_lowreGprime]_<sampler>_0002.csv
 
@@ -47,6 +48,23 @@ K_EPSILON_VARIANTS = [
 
 # Low-Re Gprime toggle
 USE_LOW_RE_GPRIME_OPTIONS = [False, True]
+
+
+# Two-layer variants take lambda, the algebraic epsilon and the algebraic mu_t from the
+# kEpsilonTwoLayerFunctorMaterial [FunctorMaterials/two_layer] block of the input, and
+# require every epsilon transport kernel to be blended by the same lambda.
+TWO_LAYER_ARGS = [
+    "LinearFVKernels/TKED_advection/type=LinearFVTurbulentBlendedAdvection",
+    "LinearFVKernels/TKED_diffusion/type=LinearFVTurbulentBlendedDiffusion",
+    "LinearFVKernels/TKED_turb_diffusion/type=LinearFVTurbulentBlendedDiffusion",
+    "LinearFVKernels/TKED_advection/blending_factor=two_layer_lambda",
+    "LinearFVKernels/TKED_diffusion/blending_factor=two_layer_lambda",
+    "LinearFVKernels/TKED_turb_diffusion/blending_factor=two_layer_lambda",
+    "LinearFVKernels/TKED_source_sink/two_layer_lambda=two_layer_lambda",
+    "LinearFVKernels/TKED_source_sink/two_layer_epsilon=two_layer_epsilon",
+    "AuxKernels/compute_mu_t/two_layer_lambda=two_layer_lambda",
+    "AuxKernels/compute_mu_t/two_layer_mu_t=two_layer_mu_t",
+]
 
 # Base info
 BASE_INPUT_FILE = "lid-driven.i"
@@ -119,7 +137,6 @@ def build_file_base(p) -> str:
       lid-driven_k_epsilon_standard
       lid-driven_k_epsilon_standardlowre_lowreGprime
       lid-driven_k_epsilon_realizable
-      lid-driven_k_epsilon_realizabletwolayer_lowreGprime
     """
     parts = ["lid-driven", "k_epsilon"]
 
@@ -150,10 +167,21 @@ def make_cli_args(p, file_base: str) -> str:
     args.append(f"LinearFVKernels/TKED_source_sink/k_epsilon_variant={p['variant']}")
 
     # Low-Re G' correction is only supported for the StandardLowRe variant
-    enable_gprime = p["use_low_re_Gprime"] and p["variant"] == "StandardLowRe"
+    enable_gprime = p["use_low_re_Gprime"]
     args.append(
         f"LinearFVKernels/TKED_source_sink/use_low_re_Gprime={bool_to_moose(enable_gprime)}"
     )
+
+    if "TwoLayer" in p["variant"]:
+        args.extend(TWO_LAYER_ARGS)
+
+    if p["variant"].startswith("Realizable"):
+        args.extend(["sigma_eps=1.2", "C2_eps=1.9"])
+    if p["variant"] == "Realizable":
+        # Once k reaches its lower bound, the residual can stay above the tolerance
+        # even though the profiles have stopped changing. For this case we compare
+        # the profiles after the same number of iterations in each run.
+        args.append("Executioner/num_iterations=1500")
 
     # Set output base
     args.append(f"Outputs/file_base={file_base}")
@@ -217,6 +245,18 @@ def main():
         test_name = file_base
 
         print(f"  [{test_name}]")
+        if p["use_low_re_Gprime"] and p["variant"] != "StandardLowRe":
+            print("    type = RunException")
+            print("    max_threads = 1")
+            print(f"    input = '{BASE_INPUT_FILE}'")
+            print(f"    cli_args = '{cli_args}'")
+            print("    expect_err = 'only supported for the StandardLowRe variant'")
+            print(
+                "    requirement = 'The system shall reject the low-Re Gprime correction "
+                f"for the {p['variant']} variant.'"
+            )
+            print("  []")
+            continue
         print("    type = 'CSVDiff'")
         print(f"    input = '{BASE_INPUT_FILE}'")
         print(f"    csvdiff = '{csvdiff_list}'")
@@ -226,7 +266,17 @@ def main():
         print("    max_threads = 1")
         print("    heavy = false")
         print(f"    cli_args = '{cli_args}'")
-        print(f"    requirement = '{BASE_REQUIREMENT}{req_suffix}'")
+        if p["variant"] == "Realizable":
+            print(
+                "    requirement = 'The system shall reproduce the realizable k-epsilon "
+                "cavity profiles after 1500 segregated iterations.'"
+            )
+        else:
+            print(f"    requirement = '{BASE_REQUIREMENT}{req_suffix}'")
+        if p["variant"] in ("StandardTwoLayer", "Realizable", "RealizableTwoLayer"):
+            print(
+                "    min_slots = 2 # Debug memory use, https://civet.inl.gov/job/4244750/"
+            )
         print("  []")
 
     print("[]")  # close [Tests]
