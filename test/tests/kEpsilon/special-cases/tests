@@ -65,6 +65,7 @@
     rel_err = 1e-3
     recover = false
     max_threads = 1
+    capabilities = 'method!=dbg'
     valgrind = 'HEAVY'
     heavy = false
     requirement = 'The system shall be able to solve fluid flow problems with k-epsilon turbulence model for a standard channel with turbulent buoyancy and compressibility corrections.'
@@ -76,6 +77,7 @@
     abs_zero = 1e-3
     rel_err = 1e-3
     recover = false
+    capabilities = 'method!=dbg'
     max_threads = 1
     heavy = false
     requirement = 'The system shall be able to solve fluid flow problems with k-epsilon turbulence model for a standard channel using the StandardLowRe variant with the low-Reynolds number production correction (G prime).'

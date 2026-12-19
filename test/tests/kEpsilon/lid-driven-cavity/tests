@@ -74,6 +74,7 @@
     rel_err = 1e-3
     recover = false
     max_threads = 1
+    capabilities = 'method!=dbg'
     heavy = false
     cli_args = 'AuxKernels/compute_mu_t/k_epsilon_variant=Realizable LinearFVKernels/TKE_source_sink/k_epsilon_variant=Realizable LinearFVKernels/TKED_source_sink/k_epsilon_variant=Realizable LinearFVKernels/TKED_source_sink/use_low_re_Gprime=false sigma_eps=1.2 C2_eps=1.9 Executioner/num_iterations=1500 Outputs/file_base=lid-driven_k_epsilon_realizable'
     requirement = 'The system shall reproduce the realizable k-epsilon cavity profiles after 1500 segregated iterations.'
