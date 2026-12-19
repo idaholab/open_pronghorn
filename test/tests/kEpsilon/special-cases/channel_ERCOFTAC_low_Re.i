@@ -38,12 +38,11 @@ walls = 'bottom top'
 wall_treatment = 'eq_newton' # Options: eq_newton, eq_incremental, eq_linearized, neq
 
 # Turbulence-model knobs (optional)
-k_epsilon_variant   = 'RealizableTwoLayer'    # Standard | StandardLowRe | StandardTwoLayer | Realizable | RealizableTwoLayer
-two_layer_flavor    = 'Wolfstein'             # Wolfstein | NorrisReynolds | Xu (only used for *TwoLayer variants)
+k_epsilon_variant   = 'StandardLowRe'         # Standard | StandardLowRe | StandardTwoLayer | Realizable | RealizableTwoLayer
+use_low_re_Gprime   = true                    # low-Re production G' (StandardLowRe only)
 use_buoyancy        = false
 use_compressibility = false
 nonlinear_model     = 'none'
-curvature_model     = 'none'
 use_yap             = false
 
 [Mesh]
@@ -234,7 +233,6 @@ use_yap             = false
     use_buoyancy             = ${use_buoyancy}
     use_compressibility      = ${use_compressibility}
     nonlinear_model          = ${nonlinear_model}
-    curvature_model          = ${curvature_model}
   []
 
   [TKED_advection]
@@ -279,8 +277,8 @@ use_yap             = false
     use_buoyancy        = ${use_buoyancy}
     use_compressibility = ${use_compressibility}
     nonlinear_model     = ${nonlinear_model}
-    curvature_model     = ${curvature_model}
     use_yap             = ${use_yap}
+    use_low_re_Gprime   = ${use_low_re_Gprime}
     wall_distance     = wall_distance   # for low-Re / two-layer Yap / G' terms
   []
 []
@@ -408,7 +406,6 @@ use_yap             = false
 
     # NEW (optional) – choose model and options
     k_epsilon_variant = ${k_epsilon_variant}    # e.g. 'Standard' or 'Realizable'
-    two_layer_flavor  = ${two_layer_flavor}     # ignored unless *TwoLayer variants
     wall_distance = wall_distance   # only needed for LowRe/TwoLayer (see below)
   []
   [compute_y_plus]
@@ -444,7 +441,7 @@ use_yap             = false
   pressure_variable_relaxation = 0.3
   turbulence_equation_relaxation = '0.2 0.2'
   turbulence_field_relaxation = '0.2 0.2'
-  num_iterations = 1000
+  num_iterations = 2500
   pressure_absolute_tolerance = 1e-7
   momentum_absolute_tolerance = 1e-7
   turbulence_absolute_tolerance = '1e-7 1e-7'
@@ -461,7 +458,7 @@ use_yap             = false
   turbulence_l_max_its = 30
 
   print_fields = false
-  continue_on_max_its = true
+  continue_on_max_its = false
 []
 
 [Outputs]

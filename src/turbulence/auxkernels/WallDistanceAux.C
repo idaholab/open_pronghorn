@@ -45,7 +45,7 @@ void
 WallDistanceAux::meshChanged()
 {
   // Get the ids of the wall boundaries
-  std::vector<BoundaryID> vec_ids = _mesh.getBoundaryIDs(_wall_boundary_names, true);
+  std::vector<BoundaryID> vec_ids = _mesh.getBoundaryIDs(_wall_boundary_names, false);
   std::vector<BoundaryName> invalid_boundaries;
   for (const auto i : index_range(vec_ids))
     if (vec_ids[i] == BoundaryInfo::invalid_id)
