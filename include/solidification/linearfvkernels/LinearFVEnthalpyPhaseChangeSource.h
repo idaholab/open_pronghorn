@@ -43,12 +43,12 @@
  * so
  *   df/dT = 6 s (1 - s) / (T_liquidus - T_solidus).
  */
-class LinearFVPhaseChangeSource : public LinearFVElementalKernel
+class LinearFVEnthalpyPhaseChangeSource : public LinearFVElementalKernel
 {
 public:
   static InputParameters validParams();
 
-  LinearFVPhaseChangeSource(const InputParameters & params);
+  LinearFVEnthalpyPhaseChangeSource(const InputParameters & params);
 
   Real computeMatrixContribution() override;
   Real computeRightHandSideContribution() override;

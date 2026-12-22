@@ -7,16 +7,16 @@
 //* Licensed under LGPL 2.1, please see LICENSE for details
 //* https://www.gnu.org/licenses/lgpl-2.1.html
 
-#include "LinearFVPhaseChangeSource.h"
+#include "LinearFVEnthalpyPhaseChangeSource.h"
 
 #include "MooseEnum.h"
 
 #include <algorithm> // std::clamp
 
-registerMooseObject("NavierStokesApp", LinearFVPhaseChangeSource);
+registerMooseObject("OpenPronghornApp", LinearFVEnthalpyPhaseChangeSource);
 
 InputParameters
-LinearFVPhaseChangeSource::validParams()
+LinearFVEnthalpyPhaseChangeSource::validParams()
 {
   InputParameters params = LinearFVElementalKernel::validParams();
 
@@ -60,7 +60,7 @@ LinearFVPhaseChangeSource::validParams()
   return params;
 }
 
-LinearFVPhaseChangeSource::LinearFVPhaseChangeSource(const InputParameters & params)
+LinearFVEnthalpyPhaseChangeSource::LinearFVEnthalpyPhaseChangeSource(const InputParameters & params)
   : LinearFVElementalKernel(params),
     _L(getFunctor<Real>("L")),
     _rho(getFunctor<Real>(NS::density)),
@@ -98,7 +98,7 @@ LinearFVPhaseChangeSource::LinearFVPhaseChangeSource(const InputParameters & par
 }
 
 Real
-LinearFVPhaseChangeSource::computeMatrixContribution()
+LinearFVEnthalpyPhaseChangeSource::computeMatrixContribution()
 {
   const auto state = determineState();
   const auto elem_arg = makeElemArg(_current_elem_info->elem());
@@ -126,7 +126,7 @@ LinearFVPhaseChangeSource::computeMatrixContribution()
 }
 
 Real
-LinearFVPhaseChangeSource::computeRightHandSideContribution()
+LinearFVEnthalpyPhaseChangeSource::computeRightHandSideContribution()
 {
   const auto state = determineState();
   const auto elem_arg = makeElemArg(_current_elem_info->elem());
@@ -154,7 +154,7 @@ LinearFVPhaseChangeSource::computeRightHandSideContribution()
 }
 
 void
-LinearFVPhaseChangeSource::setCurrentElemInfo(const ElemInfo * elem_info)
+LinearFVEnthalpyPhaseChangeSource::setCurrentElemInfo(const ElemInfo * elem_info)
 {
   LinearFVElementalKernel::setCurrentElemInfo(elem_info);
   // Keep multiplier history as 1.0 for all required states
