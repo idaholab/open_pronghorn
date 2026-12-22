@@ -28,11 +28,10 @@ wall_treatment = 'eq_newton'
 
 # Turbulence-model knobs (optional)
 k_epsilon_variant   = 'StandardTwoLayer'  # Standard | StandardLowRe | StandardTwoLayer | Realizable | RealizableTwoLayer
-# two_layer_flavor    = 'Wolfstein' # Wolfstein | NorrisReynolds | Xu (only used for *TwoLayer variants)
+two_layer_flavor    = 'Wolfstein' # Wolfstein | NorrisReynolds (only used for *TwoLayer variants)
 use_buoyancy        = true
 use_compressibility = false
 nonlinear_model     = 'none'
-curvature_model     = 'none'
 use_yap             = false
 use_low_re_Gprime   = false
 
@@ -141,7 +140,7 @@ Pr_t = 0.9
       use_buoyancy        = ${use_buoyancy}
       use_compressibility = ${use_compressibility}
       nonlinear_model     = ${nonlinear_model}
-      curvature_model     = ${curvature_model}
+      two_layer_flavor    = ${two_layer_flavor}
       use_yap             = ${use_yap}
       use_low_re_Gprime   = ${use_low_re_Gprime}
 

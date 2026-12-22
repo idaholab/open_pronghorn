@@ -33,10 +33,16 @@ public:
 protected:
   virtual void addAuxiliaryVariables() override;
   virtual void addAuxiliaryKernels() override;
+  virtual void addFunctorMaterials() override;
   virtual void addTurbulentViscosityAuxKernel() override;
   virtual void addKEpsilonSink() override;
+  virtual std::string tkedTransportKernelType(const std::string & base_type) const override;
+  virtual void setTKEDTransportKernelParams(InputParameters & params) const override;
 
 private:
+  /// Whether the selected variant is one of the two-layer variants
+  bool isTwoLayer() const;
+
   /// Whether the selected variant and corrections require a distance to the nearest wall
   bool needsWallDistance() const;
 
@@ -58,4 +64,11 @@ private:
 
   /// Whether this Physics creates the wall distance auxiliary variable and kernel
   const bool _create_wall_distance;
+
+  /// Names of the functors created by the kEpsilonTwoLayerFunctorMaterial of this Physics: the
+  /// wall-proximity blending factor, the algebraic near-wall epsilon and the algebraic near-wall
+  /// turbulent viscosity
+  const MooseFunctorName _two_layer_lambda_name;
+  const MooseFunctorName _two_layer_epsilon_name;
+  const MooseFunctorName _two_layer_mu_t_name;
 };

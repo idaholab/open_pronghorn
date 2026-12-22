@@ -38,6 +38,7 @@
     type = 'RunException'
     input = 'channel_variants_physics.i'
     cli_args = 'Physics/NavierStokes/AdvancedKEpsilon/k-epsilon/use_buoyancy=true'
+    max_threads = 1
     expect_err = 'Buoyancy production of turbulence requires a fluid heat transfer Physics'
     requirement = 'The system shall report an error if turbulent buoyancy production is requested without a fluid heat transfer Physics to provide the temperature field.'
   []
@@ -45,6 +46,7 @@
     type = 'RunException'
     input = 'channel_variants_physics.i'
     cli_args = 'Physics/NavierStokes/AdvancedKEpsilon/k-epsilon/C1_eps=some_functor'
+    max_threads = 1
     expect_err = 'only accept a constant value for this coefficient'
     requirement = 'The system shall report an error if a k-epsilon closure coefficient that must be constant is specified as a non-constant functor.'
   []

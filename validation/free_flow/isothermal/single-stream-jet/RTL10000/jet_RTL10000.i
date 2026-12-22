@@ -187,10 +187,6 @@ outlet = 'back bottom top left right'
       nonlinear_model     = ${nonlinear_model}
       use_yap             = ${use_yap}
       use_low_re_Gprime   = ${use_low_re_Gprime}
-      Ca0 = 0.667
-      Ca1 = 1.25
-      Ca2 = 1.0
-      Ca3 = 0.9
     []
   []
 []
