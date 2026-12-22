@@ -46,8 +46,9 @@ TEST(TurbulenceMethods, twoLayerWolfstein)
 
   // l_eps = c_l d (1 - exp(-Re_d / (2 c_l)))
   EXPECT_NEAR(out.l_eps, cl * d * (1.0 - std::exp(-Re_d / (2.0 * cl))), tol);
-  // (mu_t/mu)_2L = 0.42 Re_d^(1/4) (1 - exp(-Re_d / 70))
-  EXPECT_NEAR(out.mu_ratio, 0.42 * std::pow(Re_d, 0.25) * (1.0 - std::exp(-Re_d / 70.0)), tol);
+  // (mu_t/mu)_2L = 0.42 Re_d C_mu^(1/4) (1 - exp(-Re_d / 70))
+  EXPECT_NEAR(
+      out.mu_ratio, 0.42 * Re_d * std::pow(Cmu, 0.25) * (1.0 - std::exp(-Re_d / 70.0)), tol);
 
   // Both length and viscosity ratio vanish at the wall, where d and Re_d go to zero
   const auto at_wall = NS::twoLayerWolfstein(Cmu, 0.0, 0.0);
@@ -74,8 +75,9 @@ TEST(TurbulenceMethods, twoLayerNorrisReynolds)
 
   // l_eps = c_l d Re_d / (Re_d + 5.3)
   EXPECT_NEAR(out.l_eps, cl * d * Re_d / (Re_d + 5.3), tol);
-  // (mu_t/mu)_2L = 0.42 Re_d^(1/4) (1 - exp(-Re_d / 50.5))
-  EXPECT_NEAR(out.mu_ratio, 0.42 * std::pow(Re_d, 0.25) * (1.0 - std::exp(-Re_d / 50.5)), tol);
+  // (mu_t/mu)_2L = 0.42 Re_d C_mu^(1/4) (1 - exp(-Re_d / 50.5))
+  EXPECT_NEAR(
+      out.mu_ratio, 0.42 * Re_d * std::pow(Cmu, 0.25) * (1.0 - std::exp(-Re_d / 50.5)), tol);
 
   // At the wall both vanish
   const auto at_wall = NS::twoLayerNorrisReynolds(Cmu, 0.0, 0.0);
@@ -92,27 +94,6 @@ TEST(TurbulenceMethods, twoLayerNorrisReynolds)
   // exponential scale, 50.5 instead of 70
   const auto wolfstein = NS::twoLayerWolfstein(Cmu, d, Re_d);
   EXPECT_GT(out.mu_ratio, wolfstein.mu_ratio);
-}
-
-TEST(TurbulenceMethods, twoLayerXu)
-{
-  const Real d = 0.002;
-  const Real yv_star = 30.0;
-
-  // The Xu model ignores C_mu and Re_d, driving both quantities with yv_star only
-  const auto out = NS::twoLayerXu(0.09, d, 40.0, yv_star);
-  const auto other_cmu = NS::twoLayerXu(0.05, d, 1234.0, yv_star);
-  EXPECT_NEAR(out.l_eps, other_cmu.l_eps, tol);
-  EXPECT_NEAR(out.mu_ratio, other_cmu.mu_ratio, tol);
-
-  // l_eps = 8.8 d / (1 + 10 / yv* + 5.15e-2 yv*)
-  EXPECT_NEAR(out.l_eps, 8.8 * d / (1.0 + 10.0 / yv_star + 5.15e-2 * yv_star), tol);
-  // (mu_t/mu)_2L = 0.544 yv* / (1 + 5.025e-4 yv*^1.65)
-  EXPECT_NEAR(out.mu_ratio, 0.544 * yv_star / (1.0 + 5.025e-4 * std::pow(yv_star, 1.65)), tol);
-
-  // l_eps remains proportional to the wall distance
-  const auto doubled = NS::twoLayerXu(0.09, 2.0 * d, 40.0, yv_star);
-  EXPECT_NEAR(doubled.l_eps, 2.0 * out.l_eps, tol);
 }
 
 TEST(TurbulenceMethods, f2LowRe)
@@ -175,22 +156,31 @@ TEST(TurbulenceMethods, f2Realizable)
 
 TEST(TurbulenceMethods, CmuRealizable)
 {
-  const Real Ca0 = 0.667, Ca1 = 1.25, Ca2 = 1.0, Ca3 = 0.9;
-  const Real S2 = 4.0, W2 = 1.0, k = 0.1, eps = 0.05;
+  const Real A0 = 4.04;
+  const Real k = 0.1, eps = 0.05;
 
-  // Cmu = Ca0 / (Ca1 + Ca2 S_bar + Ca3 W_bar), S_bar = (k/eps) sqrt(S2), likewise for W
-  const Real S_bar = (k / eps) * std::sqrt(S2);
-  const Real W_bar = (k / eps) * std::sqrt(W2);
-  EXPECT_NEAR(NS::Cmu_realizable(Ca0, Ca1, Ca2, Ca3, S2, W2, k, eps),
-              Ca0 / (Ca1 + Ca2 * S_bar + Ca3 * W_bar),
-              tol);
+  // Simple shear du/dy = gamma: S and Omega have the same magnitude, tr(S^3) = 0 so As = sqrt(3)
+  const Real gamma = 2.0;
+  RankTwoTensor grad_u;
+  grad_u(0, 1) = gamma;
 
-  // Without strain or rotation the expression reduces to Ca0 / Ca1
-  EXPECT_NEAR(NS::Cmu_realizable(Ca0, Ca1, Ca2, Ca3, 0.0, 0.0, k, eps), Ca0 / Ca1, tol);
+  const Real SS = 0.5 * gamma * gamma;     // S:S for simple shear
+  const Real U_star = std::sqrt(2.0 * SS); // sqrt(S:S + Omega:Omega)
+  // tr(S^3) = 0 in simple shear, so phi = acos(0)/3 = pi/6 and As = sqrt(6) cos(pi/6)
+  const Real As = std::sqrt(6.0) * std::cos(libMesh::pi / 6.0);
+  EXPECT_NEAR(NS::Cmu_realizable(grad_u, k, eps, A0), 1.0 / (A0 + As * k * U_star / eps), tol);
+
+  // Without any velocity gradient the expression reduces to 1 / A0
+  EXPECT_NEAR(NS::Cmu_realizable(RankTwoTensor(), k, eps, A0), 1.0 / A0, tol);
 
   // Increasing the strain reduces C_mu, which is what bounds the realizable Reynolds stress
-  EXPECT_LT(NS::Cmu_realizable(Ca0, Ca1, Ca2, Ca3, 100.0, W2, k, eps),
-            NS::Cmu_realizable(Ca0, Ca1, Ca2, Ca3, S2, W2, k, eps));
+  RankTwoTensor stronger;
+  stronger(0, 1) = 10.0 * gamma;
+  EXPECT_LT(NS::Cmu_realizable(stronger, k, eps, A0), NS::Cmu_realizable(grad_u, k, eps, A0));
+
+  // Degenerate turbulence states are regularized rather than dividing by zero
+  EXPECT_NEAR(NS::Cmu_realizable(grad_u, 0.0, eps, A0), 1.0 / A0, tol);
+  EXPECT_GT(NS::Cmu_realizable(grad_u, k, 0.0, A0), 0.0);
 }
 
 TEST(TurbulenceMethods, CmuNonlinear)
@@ -199,9 +189,11 @@ TEST(TurbulenceMethods, CmuNonlinear)
   NS::StrainRotationInvariants inv{/*S2*/ 4.0, /*W2*/ 1.0, /*div_u*/ 0.0};
   const Real k = 0.1, eps = 0.05;
 
-  // Matches the realizable expression when fed the same invariants
+  // Cmu = Ca0 / (Ca1 + Ca2 S_bar + Ca3 W_bar), S_bar = (k/eps) sqrt(S2), likewise for W
+  const Real S_bar = (k / eps) * std::sqrt(inv.S2);
+  const Real W_bar = (k / eps) * std::sqrt(inv.W2);
   EXPECT_NEAR(NS::Cmu_nonlinear(Ca0, Ca1, Ca2, Ca3, inv, k, eps),
-              NS::Cmu_realizable(Ca0, Ca1, Ca2, Ca3, inv.S2, inv.W2, k, eps),
+              Ca0 / (Ca1 + Ca2 * S_bar + Ca3 * W_bar),
               tol);
 
   // Degenerate turbulence states return zero rather than dividing by zero
@@ -312,54 +304,60 @@ TEST(TurbulenceMethods, computeGprime)
 
 TEST(TurbulenceMethods, computeCurvatureFactor)
 {
-  NS::StrainRotationInvariants inv{/*S2*/ 4.0, /*W2*/ 1.0, /*div_u*/ 0.0};
+  // Arolla & Durbin (2013): f_c = min(Cmax, 1 / [Cr1 (|eta| - eta) + sqrt(1 - min(Cr2 eta, 0.99))])
+  // with eta = (S:S - W:W) T^2, T = max(k/eps, T3), and inv.S2 = 2 S:S, inv.W2 = 2 W:W
+  const Real Cr1 = 0.04645, Cr2 = 0.25, Cmax = 1.25;
+  const Real k = 0.1, eps = 0.05, nu = 0.0;
 
-  // The 'none' model leaves the production untouched
-  EXPECT_NEAR(NS::computeCurvatureFactor(NS::CurvatureCorrectionModel::None, inv), 1.0, tol);
+  const auto f_c = [&](const Real S2, const Real W2)
+  { return NS::computeCurvatureFactor(NS::StrainRotationInvariants{S2, W2, 0.0}, k, eps, nu); };
 
-  // Pure strain with no rotation currently returns 0, which suppresses the production
-  // entirely. A rotation/curvature correction is expected to leave an irrotational flow
-  // untouched, i.e. f_c = 1: with r_star = r_tilde = 0 the Spalart-Shur expression reduces
-  // to -Crot1 = -1, and the f_c = 1 + f_rot shift then gives 0. This asserts the behavior
-  // as it stands so that a change to the formulation is caught; see the note in the commit
-  // message introducing these tests.
-  NS::StrainRotationInvariants pure_strain{4.0, 0.0, 0.0};
-  EXPECT_NEAR(
-      NS::computeCurvatureFactor(NS::CurvatureCorrectionModel::Standard, pure_strain), 0.0, tol);
+  const auto expected = [&](const Real S2, const Real W2)
+  {
+    const Real T = k / eps;
+    const Real eta = 0.5 * (S2 - W2) * T * T;
+    return std::min(
+        Cmax, 1.0 / (Cr1 * (std::abs(eta) - eta) + std::sqrt(1.0 - std::min(Cr2 * eta, 0.99))));
+  };
 
-  // Degenerate state without strain is guarded and falls back to no correction
-  NS::StrainRotationInvariants no_strain{0.0, 1.0, 0.0};
-  EXPECT_NEAR(
-      NS::computeCurvatureFactor(NS::CurvatureCorrectionModel::Standard, no_strain), 1.0, tol);
+  // Simple shear has S:S = W:W, so eta = 0 and the correction is inactive
+  EXPECT_NEAR(f_c(4.0, 4.0), 1.0, tol);
 
-  // The factor peaks where rotation and strain are comparable, and falls off on either side
-  NS::StrainRotationInvariants balanced{4.0, 1.0, 0.0};
-  const Real f_c_balanced =
-      NS::computeCurvatureFactor(NS::CurvatureCorrectionModel::Standard, balanced);
-  EXPECT_GT(f_c_balanced, 0.0);
-  EXPECT_GT(f_c_balanced,
-            NS::computeCurvatureFactor(NS::CurvatureCorrectionModel::Standard,
-                                       NS::StrainRotationInvariants{4.0, 0.1, 0.0}));
-  EXPECT_GT(f_c_balanced,
-            NS::computeCurvatureFactor(NS::CurvatureCorrectionModel::Standard,
-                                       NS::StrainRotationInvariants{4.0, 8.0, 0.0}));
+  // Strain-dominated and rotation-dominated states both follow the closed-form expression
+  EXPECT_NEAR(f_c(4.0, 1.0), expected(4.0, 1.0), tol);
+  EXPECT_NEAR(f_c(1.0, 4.0), expected(1.0, 4.0), tol);
 
-  // The factor stays within the bounds the model imposes, [0, 1.25], over a wide range of
-  // rotation-to-strain ratios
+  // Strain-dominated states (eta > 0) are amplified, rotation-dominated ones (eta < 0) damped
+  EXPECT_GT(f_c(4.0, 1.0), 1.0);
+  EXPECT_LT(f_c(1.0, 4.0), 1.0);
+
+  // The factor is capped at Cmax however strain-dominated the state is
+  EXPECT_NEAR(f_c(1e6, 0.0), Cmax, tol);
+
+  // And it stays within (0, Cmax] over a wide range of rotation-to-strain ratios
   for (const auto i : make_range(1, 60))
   {
-    NS::StrainRotationInvariants swept{4.0, 0.2 * static_cast<Real>(i), 0.0};
-    const Real f_c = NS::computeCurvatureFactor(NS::CurvatureCorrectionModel::Standard, swept);
-    EXPECT_GE(f_c, 0.0);
-    EXPECT_LE(f_c, 1.25);
+    const Real value = f_c(4.0, 0.2 * static_cast<Real>(i));
+    EXPECT_GT(value, 0.0);
+    EXPECT_LE(value, Cmax);
   }
 
+  // The Kolmogorov time-scale limit raises T, and therefore |eta|, in the near-wall limit where
+  // the viscous scale dominates
+  EXPECT_LT(NS::computeCurvatureFactor(NS::StrainRotationInvariants{1.0, 4.0, 0.0}, k, eps, 1e-2),
+            f_c(1.0, 4.0));
+
   // Negative invariants are clipped rather than producing a NaN from the square roots
-  NS::StrainRotationInvariants negative{-1.0, -1.0, 0.0};
   const Real f_c_negative =
-      NS::computeCurvatureFactor(NS::CurvatureCorrectionModel::Standard, negative);
+      NS::computeCurvatureFactor(NS::StrainRotationInvariants{-1.0, -1.0, 0.0}, k, eps, nu);
   EXPECT_FALSE(std::isnan(f_c_negative));
   EXPECT_NEAR(f_c_negative, 1.0, tol);
+
+  // Degenerate turbulence states are guarded
+  EXPECT_FALSE(std::isnan(
+      NS::computeCurvatureFactor(NS::StrainRotationInvariants{4.0, 1.0, 0.0}, 0.0, eps, nu)));
+  EXPECT_FALSE(std::isnan(
+      NS::computeCurvatureFactor(NS::StrainRotationInvariants{4.0, 1.0, 0.0}, k, 0.0, nu)));
 }
 
 TEST(TurbulenceMethods, computeTRANS_NLNoModel)
@@ -442,16 +440,12 @@ TEST(TurbulenceMethods, computeTRANS_NLGeneralGradient)
   // Away from pure shear the cubic terms are non-zero, so the two relations differ
   EXPECT_GT((cubic - quad).norm(), 0.0);
 
-  // The quadratic bracket removes the isotropic part of S*S and W*W so the extra stress
-  // carries no trace and does not act as a pressure. That holds for the S*S term, but the
-  // W*W term is left with a trace: W is antisymmetric, so trace(W*W) = -W_ij W_ij, and
-  // subtracting +W_ij W_ij / 3 doubles the trace instead of removing it. The expected value
-  // below is 2 * C3 * W_ij W_ij scaled by -4 mu_t k / eps, i.e. the current behavior rather
-  // than the trace-free result; see the note in the commit message introducing these tests.
-  EXPECT_GT(std::abs(quad.trace()), 1e-6);
+  // The quadratic bracket removes the isotropic part of both the S*S and the W*W term, so the
+  // extra stress carries no trace and does not act as a pressure
+  EXPECT_NEAR(quad.trace(), 0.0, 1e-14);
+  EXPECT_NEAR(cubic.trace(), 0.0, 1e-14);
 
-  // The S*S contribution on its own is correctly trace free, which isolates the defect to
-  // the rotation term: with W = 0 the bracket is trace free as intended
+  // That also holds when the rotation term drops out entirely
   const RankTwoTensor symmetric_grad(0.5, 0.65, 0.25, 0.65, -0.4, -0.25, 0.25, -0.25, -0.1);
   NS::StrainRotationInvariants sym_inv{/*S2*/ 3.03, /*W2*/ 0.0, /*div_u*/ 0.0};
   const auto sym_quad = NS::computeTRANS_NL(

@@ -21,13 +21,18 @@ The variant is selected with the `k_epsilon_variant` parameter:
 - `Realizable`: realizable k-$\epsilon$, with a variable $C_\mu$,
 - `RealizableTwoLayer`: two-layer realizable k-$\epsilon$.
 
-For the two-layer variants, `two_layer_flavor` selects the near-wall formulation
-(`Wolfstein`, `NorrisReynolds` or `Xu`). See the [theory](theory/turbulenceModeling.md) section
-for the formulation of each variant.
+For the two-layer variants, this Physics creates a [kEpsilonTwoLayerFunctorMaterial.md] providing
+the wall-proximity blending factor, the algebraic near-wall epsilon and the algebraic near-wall
+turbulent viscosity, and it discretizes the transport terms of the epsilon equation with the
+blended kernels scaled by that blending factor. `two_layer_flavor` selects the near-wall
+formulation (`Wolfstein` or `NorrisReynolds`), and `Rey_star` and `DeltaRey` the extent of the
+blending region. See the [theory](theory/turbulenceModeling.md) section for the formulation of
+each variant.
 
 The following optional corrections can be enabled independently of the variant: `use_buoyancy`,
-`use_compressibility`, `use_yap`, `use_low_re_Gprime`, `nonlinear_model` and `curvature_model`.
-The underlying kernels error out when a correction is not applicable to the selected variant.
+`use_compressibility`, `use_yap`, `use_low_re_Gprime`, `nonlinear_model` and
+`use_curvature_correction`. The underlying kernels error out when a correction is not applicable
+to the selected variant.
 
 ## Wall distance
 
