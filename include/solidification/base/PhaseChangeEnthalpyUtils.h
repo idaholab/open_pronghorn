@@ -106,11 +106,8 @@ evalTemperatureFunction(const Function & f, const Real time, const Real T)
  * If T1 < T0, the integral sign is handled automatically.
  */
 inline Real
-integrateTemperatureFunctionSimpson(const Function & f,
-                                    const Real time,
-                                    Real T0,
-                                    Real T1,
-                                    unsigned int n_subintervals)
+integrateTemperatureFunctionSimpson(
+    const Function & f, const Real time, Real T0, Real T1, unsigned int n_subintervals)
 {
   if (T0 == T1)
     return 0.0;

@@ -18,7 +18,8 @@
 //  * Finite-volume elemental kernel that adds the apparent heat-capacity
 //  * phase-change source term: rho * L * (df/dT) * T_dot.
 //  *
-//  * Uses a smoothstep f(s) = 3 s^2 - 2 s^3 with s = clamp((T - T_solidus)/(T_liquidus - T_solidus), 0, 1),
+//  * Uses a smoothstep f(s) = 3 s^2 - 2 s^3 with s = clamp((T - T_solidus)/(T_liquidus -
+//  T_solidus), 0, 1),
 //  * so df/dT = 6 s (1 - s) / (T_liquidus - T_solidus).
 //  */
 // class LinearFVPhaseChangeSource : public LinearFVElementalKernel

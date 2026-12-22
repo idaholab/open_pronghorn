@@ -41,15 +41,11 @@ INSFVPhaseChangeEnthalpyFunctorMaterial::validParams()
   params.addParam<MooseFunctorName>(
       "T_from_p_h_name", "T_from_p_h", "Name of the T-from-enthalpy functor.");
   params.addParam<MooseFunctorName>(
-      "temperature_name",
-      "temperature",
-      "Name of the temperature functor (alias of T_from_p_h)." );
+      "temperature_name", "temperature", "Name of the temperature functor (alias of T_from_p_h).");
   params.addParam<MooseFunctorName>(
-      "liquid_fraction_name", "liquid_fraction", "Name of the liquid fraction functor." );
+      "liquid_fraction_name", "liquid_fraction", "Name of the liquid fraction functor.");
   params.addParam<MooseFunctorName>(
-      "dTdh_name",
-      "dTdh",
-      "Name of the dT/dh functor (temperature derivative w.r.t. enthalpy)." );
+      "dTdh_name", "dTdh", "Name of the dT/dh functor (temperature derivative w.r.t. enthalpy).");
 
   // Optional: temperature-dependent cp(T) integration.
   params.addParam<bool>(
@@ -62,25 +58,24 @@ INSFVPhaseChangeEnthalpyFunctorMaterial::validParams()
   params.addParam<FunctionName>(
       "cp_solid_T_function",
       "Optional solid cp(T) function, evaluated as f(time, Point(T,0,0)). Required when "
-      "integrate_cp_over_temperature=true." );
+      "integrate_cp_over_temperature=true.");
   params.addParam<FunctionName>(
       "cp_liquid_T_function",
       "Optional liquid cp(T) function, evaluated as f(time, Point(T,0,0)). Required when "
-      "integrate_cp_over_temperature=true." );
+      "integrate_cp_over_temperature=true.");
 
   params.addParam<unsigned int>(
       "cp_integration_subintervals",
       64,
       "Number of subintervals for composite Simpson integration of cp(T). An even number is "
-      "enforced." );
+      "enforced.");
 
   params.addParam<unsigned int>(
-      "cp_inversion_max_its", 60, "Maximum iterations for inverting h(T) via bisection." );
-  params.addParam<Real>(
-      "cp_inversion_rel_tol",
-      1e-10,
-      "Relative tolerance for inverting h(T) (scaled by |h_target|)." );
-  params.addParam<Real>("cp_inversion_abs_tol", 1e-12, "Absolute tolerance for inverting h(T)." );
+      "cp_inversion_max_its", 60, "Maximum iterations for inverting h(T) via bisection.");
+  params.addParam<Real>("cp_inversion_rel_tol",
+                        1e-10,
+                        "Relative tolerance for inverting h(T) (scaled by |h_target|).");
+  params.addParam<Real>("cp_inversion_abs_tol", 1e-12, "Absolute tolerance for inverting h(T).");
 
   return params;
 }
@@ -109,15 +104,15 @@ INSFVPhaseChangeEnthalpyFunctorMaterial::INSFVPhaseChangeEnthalpyFunctorMaterial
       paramError(
           "integrate_cp_over_temperature",
           "When integrate_cp_over_temperature=true you must provide both cp_solid_T_function and "
-          "cp_liquid_T_function." );
+          "cp_liquid_T_function.");
 
     _cp_solid_T_function = &getFunction("cp_solid_T_function");
     _cp_liquid_T_function = &getFunction("cp_liquid_T_function");
 
     if (_cp_integration_subintervals < 2)
-      paramError("cp_integration_subintervals", "Must be >= 2." );
+      paramError("cp_integration_subintervals", "Must be >= 2.");
     if (_cp_inversion_max_its < 1)
-      paramError("cp_inversion_max_its", "Must be >= 1." );
+      paramError("cp_inversion_max_its", "Must be >= 1.");
   }
 
   const auto h_from_p_T_name = getParam<MooseFunctorName>("h_from_p_T_name");
@@ -208,15 +203,14 @@ INSFVPhaseChangeEnthalpyFunctorMaterial::INSFVPhaseChangeEnthalpyFunctorMaterial
       if (h < 0.0)
       {
         if (_integrate_cp_over_T)
-          return PhaseChangeEnthalpyUtils::invertIntegratedCpBisection(
-              *_cp_solid_T_function,
-              time,
-              T_sol,
-              h,
-              _cp_integration_subintervals,
-              _cp_inversion_max_its,
-              _cp_inversion_rel_tol,
-              _cp_inversion_abs_tol);
+          return PhaseChangeEnthalpyUtils::invertIntegratedCpBisection(*_cp_solid_T_function,
+                                                                       time,
+                                                                       T_sol,
+                                                                       h,
+                                                                       _cp_integration_subintervals,
+                                                                       _cp_inversion_max_its,
+                                                                       _cp_inversion_rel_tol,
+                                                                       _cp_inversion_abs_tol);
         else
         {
           const Real cp = _cp_s(r, state);
@@ -226,15 +220,14 @@ INSFVPhaseChangeEnthalpyFunctorMaterial::INSFVPhaseChangeEnthalpyFunctorMaterial
       else if (h > L)
       {
         if (_integrate_cp_over_T)
-          return PhaseChangeEnthalpyUtils::invertIntegratedCpBisection(
-              *_cp_liquid_T_function,
-              time,
-              T_sol,
-              h - L,
-              _cp_integration_subintervals,
-              _cp_inversion_max_its,
-              _cp_inversion_rel_tol,
-              _cp_inversion_abs_tol);
+          return PhaseChangeEnthalpyUtils::invertIntegratedCpBisection(*_cp_liquid_T_function,
+                                                                       time,
+                                                                       T_sol,
+                                                                       h - L,
+                                                                       _cp_integration_subintervals,
+                                                                       _cp_inversion_max_its,
+                                                                       _cp_inversion_rel_tol,
+                                                                       _cp_inversion_abs_tol);
         else
         {
           const Real cp = _cp_l(r, state);
@@ -250,15 +243,14 @@ INSFVPhaseChangeEnthalpyFunctorMaterial::INSFVPhaseChangeEnthalpyFunctorMaterial
     if (h <= 0.0)
     {
       if (_integrate_cp_over_T)
-        return PhaseChangeEnthalpyUtils::invertIntegratedCpBisection(
-            *_cp_solid_T_function,
-            time,
-            T_sol,
-            h,
-            _cp_integration_subintervals,
-            _cp_inversion_max_its,
-            _cp_inversion_rel_tol,
-            _cp_inversion_abs_tol);
+        return PhaseChangeEnthalpyUtils::invertIntegratedCpBisection(*_cp_solid_T_function,
+                                                                     time,
+                                                                     T_sol,
+                                                                     h,
+                                                                     _cp_integration_subintervals,
+                                                                     _cp_inversion_max_its,
+                                                                     _cp_inversion_rel_tol,
+                                                                     _cp_inversion_abs_tol);
       else
       {
         const Real cp = _cp_s(r, state);
@@ -268,15 +260,14 @@ INSFVPhaseChangeEnthalpyFunctorMaterial::INSFVPhaseChangeEnthalpyFunctorMaterial
     else if (h >= L)
     {
       if (_integrate_cp_over_T)
-        return PhaseChangeEnthalpyUtils::invertIntegratedCpBisection(
-            *_cp_liquid_T_function,
-            time,
-            T_liq,
-            h - L,
-            _cp_integration_subintervals,
-            _cp_inversion_max_its,
-            _cp_inversion_rel_tol,
-            _cp_inversion_abs_tol);
+        return PhaseChangeEnthalpyUtils::invertIntegratedCpBisection(*_cp_liquid_T_function,
+                                                                     time,
+                                                                     T_liq,
+                                                                     h - L,
+                                                                     _cp_integration_subintervals,
+                                                                     _cp_inversion_max_its,
+                                                                     _cp_inversion_rel_tol,
+                                                                     _cp_inversion_abs_tol);
       else
       {
         const Real cp = _cp_l(r, state);
@@ -298,21 +289,20 @@ INSFVPhaseChangeEnthalpyFunctorMaterial::INSFVPhaseChangeEnthalpyFunctorMaterial
   // ------------------------------------------------------------
   // Liquid fraction: f_l = clamp(h/L, 0, 1)
   // ------------------------------------------------------------
-  addFunctorProperty<Real>(
-      liquid_fraction_name,
-      [this](const auto & r, const auto & state) -> Real
-      {
-        const Real L = _L(r, state);
-        if (L <= 0.0)
-          return 0.0;
+  addFunctorProperty<Real>(liquid_fraction_name,
+                           [this](const auto & r, const auto & state) -> Real
+                           {
+                             const Real L = _L(r, state);
+                             if (L <= 0.0)
+                               return 0.0;
 
-        const Real h = _enthalpy_in(r, state);
-        if (h <= 0.0)
-          return 0.0;
-        if (h >= L)
-          return 1.0;
-        return h / L;
-      });
+                             const Real h = _enthalpy_in(r, state);
+                             if (h <= 0.0)
+                               return 0.0;
+                             if (h >= L)
+                               return 1.0;
+                             return h / L;
+                           });
 
   // ------------------------------------------------------------
   // dT/dh: used to rewrite k*grad(T) as (k*dTdh)*grad(h)
@@ -338,8 +328,8 @@ INSFVPhaseChangeEnthalpyFunctorMaterial::INSFVPhaseChangeEnthalpyFunctorMaterial
             if (_integrate_cp_over_T)
             {
               const Real T = T_from_h_eval(r, state);
-              const Real cp = PhaseChangeEnthalpyUtils::evalTemperatureFunction(
-                  *_cp_solid_T_function, time, T);
+              const Real cp =
+                  PhaseChangeEnthalpyUtils::evalTemperatureFunction(*_cp_solid_T_function, time, T);
               return (cp > 0.0) ? 1.0 / cp : 0.0;
             }
             else
@@ -373,8 +363,8 @@ INSFVPhaseChangeEnthalpyFunctorMaterial::INSFVPhaseChangeEnthalpyFunctorMaterial
           if (_integrate_cp_over_T)
           {
             const Real T = T_from_h_eval(r, state);
-            const Real cp = PhaseChangeEnthalpyUtils::evalTemperatureFunction(
-                *_cp_solid_T_function, time, T);
+            const Real cp =
+                PhaseChangeEnthalpyUtils::evalTemperatureFunction(*_cp_solid_T_function, time, T);
             return (cp > 0.0) ? 1.0 / cp : 0.0;
           }
           else
@@ -388,8 +378,8 @@ INSFVPhaseChangeEnthalpyFunctorMaterial::INSFVPhaseChangeEnthalpyFunctorMaterial
           if (_integrate_cp_over_T)
           {
             const Real T = T_from_h_eval(r, state);
-            const Real cp = PhaseChangeEnthalpyUtils::evalTemperatureFunction(
-                *_cp_liquid_T_function, time, T);
+            const Real cp =
+                PhaseChangeEnthalpyUtils::evalTemperatureFunction(*_cp_liquid_T_function, time, T);
             return (cp > 0.0) ? 1.0 / cp : 0.0;
           }
           else

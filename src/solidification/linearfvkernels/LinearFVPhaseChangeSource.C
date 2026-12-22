@@ -21,10 +21,13 @@ LinearFVPhaseChangeSource::validParams()
   InputParameters params = LinearFVElementalKernel::validParams();
 
   params.addClassDescription(
-      "Finite-volume elemental kernel that adds the apparent heat-capacity phase-change source term: "
+      "Finite-volume elemental kernel that adds the apparent heat-capacity phase-change source "
+      "term: "
       "rho * L * (df/dT) * T_dot, with f a smoothstep over [T_solidus, T_liquidus]. "
-      "Supports formulation='temperature' (variable is T) and formulation='enthalpy' (variable is enthalpy-like, "
-      "provide T(var) and dT/d(var) functors). formulation='auto' selects enthalpy if a 'temperature' functor is "
+      "Supports formulation='temperature' (variable is T) and formulation='enthalpy' (variable is "
+      "enthalpy-like, "
+      "provide T(var) and dT/d(var) functors). formulation='auto' selects enthalpy if a "
+      "'temperature' functor is "
       "provided, otherwise temperature.");
 
   params.addRequiredParam<MooseFunctorName>("L", "Latent heat.");
@@ -33,23 +36,26 @@ LinearFVPhaseChangeSource::validParams()
   params.addRequiredParam<MooseFunctorName>("T_liquidus", "The liquidus temperature.");
 
   MooseEnum formulation("auto temperature enthalpy", "auto");
-  params.addParam<MooseEnum>(
-      "formulation",
-      formulation,
-      "Meaning of the solved variable. 'temperature' assumes the variable is temperature. 'enthalpy' assumes the "
-      "variable is enthalpy-like and requires 'temperature'=T(var) and 'dT_dvar'=dT/d(var). 'auto' (default) selects "
-      "'enthalpy' if 'temperature' is provided, otherwise 'temperature'." );
+  params.addParam<MooseEnum>("formulation",
+                             formulation,
+                             "Meaning of the solved variable. 'temperature' assumes the variable "
+                             "is temperature. 'enthalpy' assumes the "
+                             "variable is enthalpy-like and requires 'temperature'=T(var) and "
+                             "'dT_dvar'=dT/d(var). 'auto' (default) selects "
+                             "'enthalpy' if 'temperature' is provided, otherwise 'temperature'.");
 
   params.addParam<MooseFunctorName>(
       "temperature",
-      "Temperature functor used when formulation='enthalpy' (or when formulation='auto' and this is provided). "
-      "This should be T(var). For example, when solving for enthalpy: T_from_p_h." );
+      "Temperature functor used when formulation='enthalpy' (or when formulation='auto' and this "
+      "is provided). "
+      "This should be T(var). For example, when solving for enthalpy: T_from_p_h.");
 
   params.addParam<MooseFunctorName>(
       "dT_dvar",
       "1.0",
-      "Derivative of the provided 'temperature' functor with respect to the solved variable, i.e. dT/d(var). "
-      "For enthalpy solves this is typically dTdh. Not used when formulation='temperature'." );
+      "Derivative of the provided 'temperature' functor with respect to the solved variable, i.e. "
+      "dT/d(var). "
+      "For enthalpy solves this is typically dTdh. Not used when formulation='temperature'.");
 
   return params;
 }
@@ -60,16 +66,17 @@ LinearFVPhaseChangeSource::LinearFVPhaseChangeSource(const InputParameters & par
     _rho(getFunctor<Real>(NS::density)),
     _T_solidus(getFunctor<Real>("T_solidus")),
     _T_liquidus(getFunctor<Real>("T_liquidus")),
-    _enthalpy_formulation([&]()
-                          {
-                            const MooseEnum f = getParam<MooseEnum>("formulation");
-                            if (f == "enthalpy")
-                              return true;
-                            if (f == "temperature")
-                              return false;
-                            // auto
-                            return isParamValid("temperature");
-                          }()),
+    _enthalpy_formulation(
+        [&]()
+        {
+          const MooseEnum f = getParam<MooseEnum>("formulation");
+          if (f == "enthalpy")
+            return true;
+          if (f == "temperature")
+            return false;
+          // auto
+          return isParamValid("temperature");
+        }()),
     _temperature(_enthalpy_formulation ? &getFunctor<Real>("temperature") : nullptr),
     _dT_dvar(getFunctor<Real>("dT_dvar")),
     _time_integrator(_sys.getTimeIntegrator(_var_num)),
@@ -78,15 +85,15 @@ LinearFVPhaseChangeSource::LinearFVPhaseChangeSource(const InputParameters & par
   if (_enthalpy_formulation)
   {
     if (!isParamValid("temperature"))
-      paramError("temperature", "Must be provided when using formulation='enthalpy'." );
+      paramError("temperature", "Must be provided when using formulation='enthalpy'.");
 
     // Safety check: default dT_dvar = 1.0 is almost certainly wrong for enthalpy solves
     const MooseFunctorName dT_name = getParam<MooseFunctorName>("dT_dvar");
     if (dT_name == "1.0")
-      paramError(
-          "dT_dvar",
-          "Must be provided when using formulation='enthalpy' (e.g. dTdh from the enthalpy material). "
-          "The default value '1.0' is intended only for temperature solves." );
+      paramError("dT_dvar",
+                 "Must be provided when using formulation='enthalpy' (e.g. dTdh from the enthalpy "
+                 "material). "
+                 "The default value '1.0' is intended only for temperature solves.");
   }
 }
 
@@ -112,8 +119,8 @@ LinearFVPhaseChangeSource::computeMatrixContribution()
   const Real rhoL = _rho(elem_arg, state) * _L(elem_arg, state);
 
   const Real var_dot_coeff = _time_integrator.timeDerivativeMatrixContribution(1.0);
-  const Real Tdot_coeff = _enthalpy_formulation ? _dT_dvar(elem_arg, state) * var_dot_coeff
-                                                : var_dot_coeff;
+  const Real Tdot_coeff =
+      _enthalpy_formulation ? _dT_dvar(elem_arg, state) * var_dot_coeff : var_dot_coeff;
 
   return rhoL * dfdT * Tdot_coeff * _current_elem_volume;
 }
