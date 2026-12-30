@@ -1,0 +1,89 @@
+[Tests]
+  design = 'kEpsilonTKESourceSink.md kEpsilonTKEDSourceSink.md kEpsilonViscosity.md kEpsilonTwoLayerFunctorMaterial.md'
+  issues = '#50'
+  [cl_from_Cmu]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.clFromCmu
+    requirement = 'The system shall compute the two-layer length scale constant from the turbulent viscosity coefficient as a decreasing function of that coefficient.'
+  []
+  [two_layer_wolfstein]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.twoLayerWolfstein
+    requirement = 'The system shall compute the Wolfstein two-layer dissipation length scale and viscosity ratio, vanishing at the wall, proportional to the wall distance, and saturating far from the wall.'
+  []
+  [two_layer_norris_reynolds]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.twoLayerNorrisReynolds
+    requirement = 'The system shall compute the Norris-Reynolds two-layer dissipation length scale and viscosity ratio, vanishing at the wall, saturating far from the wall, and damping the turbulent viscosity less than the Wolfstein flavor.'
+  []
+  [f2_low_Re]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.f2LowRe
+    requirement = 'The system shall compute the low-Reynolds number damping function of the dissipation destruction term, reaching its strongest damping at vanishing turbulent Reynolds number and switching off at high turbulent Reynolds number.'
+  []
+  [fmu_low_Re]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.fmuLowRe
+    requirement = 'The system shall compute the low-Reynolds number damping function of the turbulent viscosity as a monotone ramp bounded by zero at the wall and unity far from it.'
+  []
+  [f2_realizable]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.f2Realizable
+    requirement = 'The system shall compute the realizable k-epsilon damping function of the dissipation destruction term as a fraction below unity that approaches unity at high turbulence levels.'
+  []
+  [Cmu_realizable]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.CmuRealizable
+    requirement = 'The system shall compute the variable turbulent viscosity coefficient of the realizable k-epsilon model, reducing it as the strain rate increases and regularizing degenerate turbulence states.'
+  []
+  [Cmu_nonlinear]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.CmuNonlinear
+    requirement = 'The system shall compute the variable turbulent viscosity coefficient of the non-linear constitutive relation, clipping negative strain and rotation invariants and returning zero for degenerate turbulence states.'
+  []
+  [production_shear]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.computeGk
+    requirement = 'The system shall compute the shear production of turbulent kinetic energy, and reduce it in an expanding flow when the compressibility correction is requested.'
+  []
+  [production_buoyancy]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.computeGb
+    requirement = 'The system shall compute the buoyancy production of turbulent kinetic energy, destroying turbulence in a stable stratification, producing it in an unstable one, and vanishing for a temperature gradient orthogonal to gravity.'
+  []
+  [compressibility_dilatation]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.computeGammaM
+    requirement = 'The system shall compute the dilatation dissipation of the compressibility correction, growing as the speed of sound drops.'
+  []
+  [yap_correction]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.computeGammaY
+    requirement = 'The system shall compute the Yap correction of the dissipation equation as a one-sided term that is active only where the length scale exceeds the equilibrium one, and return zero for a vanishing turbulent kinetic energy.'
+  []
+  [low_Re_extra_production]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.computeGprime
+    requirement = 'The system shall compute the low-Reynolds number extra production term of the dissipation equation as a near-wall term that decays away from the wall and can be disabled by its coefficient.'
+  []
+  [curvature_factor]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.computeCurvatureFactor
+    requirement = 'The system shall compute the rotation and curvature correction factor, leaving simple shear untouched, amplifying strain-dominated states and damping rotation-dominated ones within its bounds, and clipping negative invariants and degenerate turbulence states rather than returning a NaN.'
+  []
+  [nonlinear_stress_none]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.computeTRANS_NLNoModel
+    requirement = 'The system shall contribute no extra Reynolds stress and no extra production when the non-linear constitutive relation is disabled, and shall return zero for degenerate turbulence states when it is enabled.'
+  []
+  [nonlinear_stress_shear]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.computeTRANS_NLQuadraticAndCubic
+    requirement = 'The system shall compute a symmetric extra Reynolds stress that scales linearly with the turbulent viscosity for the quadratic and cubic constitutive relations in pure shear, where the cubic terms vanish and the two relations coincide, and shall compute the associated production as its contraction with the velocity gradient.'
+  []
+  [nonlinear_stress_general]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.computeTRANS_NLGeneralGradient
+    requirement = 'The system shall compute a trace-free extra Reynolds stress for the quadratic and cubic constitutive relations in a three-dimensional velocity gradient, where the cubic terms do not vanish and the two relations differ.'
+  []
+[]
