@@ -211,6 +211,11 @@ If a required functor is missing, the kernel throws an error during construction
 
 This object must therefore be included in every k–$\epsilon$ turbulence simulation.
 
+## Axisymmetric flow
+
+For RZ meshes, specify the two in-plane velocities. The strain tensor includes
+the circumferential component $u_r/r$. Swirl is unsupported.
+
 !syntax parameters /AuxKernels/kEpsilonViscosity
 
 !syntax inputs /AuxKernels/kEpsilonViscosity

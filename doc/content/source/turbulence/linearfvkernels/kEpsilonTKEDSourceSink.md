@@ -322,6 +322,11 @@ $C_2 = 1.9$ [!cite](shih1995realizable); the Standard variants use $\sigma_\epsi
 `C2_eps` follows the variant automatically, but $\sigma_\epsilon$ has to be set in the input.
 
 
+## Axisymmetric flow
+
+For RZ meshes, specify the two in-plane velocities. The strain tensor includes
+the circumferential component $u_r/r$. Swirl, nonlinear stress and curvature corrections are unsupported.
+
 !syntax parameters /LinearFVKernels/kEpsilonTKEDSourceSink
 
 !syntax inputs /LinearFVKernels/kEpsilonTKEDSourceSink

@@ -356,6 +356,11 @@ including:
 
 The three objects together implement the full k–$\epsilon$ turbulence model family.
 
+## Axisymmetric flow
+
+For RZ meshes, specify the two in-plane velocities. The strain tensor includes
+the circumferential component $u_r/r$. Swirl, nonlinear stress and curvature corrections are unsupported.
+
 !syntax parameters /LinearFVKernels/kEpsilonTKESourceSink
 
 !syntax inputs /LinearFVKernels/kEpsilonTKESourceSink
