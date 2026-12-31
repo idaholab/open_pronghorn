@@ -1,7 +1,9 @@
 directories:
     - ${ROOT_DIR}/test/tests
+    - ${ROOT_DIR}/unit/src
 specs:
     - tests
+    - '*.unit_tests'
 dependencies:
     - framework
     - heat_transfer
