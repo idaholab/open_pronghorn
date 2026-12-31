@@ -107,6 +107,9 @@ use_low_re_Gprime   = false
       C1_eps = ${C1_eps}
       C2_eps = ${C2_eps}
 
+      # Numerical parameters, matching 'orthogonality_correction' of the flow Physics
+      use_nonorthogonal_correction = false
+
       # wall treatment
       turbulence_walls = ${walls}
       wall_treatment_eps = ${wall_treatment}
