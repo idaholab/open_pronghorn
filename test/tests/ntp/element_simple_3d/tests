@@ -1,6 +1,6 @@
 [Tests]
   design = 'NTPRhieChowMassFlux.md NTPRhieChowFluxIntegral.md'
-  issues = '#000'
+  issues = '#101'
   [element_simple_3d]
     type = CSVDiff
     input = '../tutorial/05_element_3d/element_simple_3d.i'

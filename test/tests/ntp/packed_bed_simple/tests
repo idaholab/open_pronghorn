@@ -1,6 +1,6 @@
 [Tests]
   design = 'NTPPackedBedSegregatedFunctorMaterial.md'
-  issues = '#000'
+  issues = '#101'
   [kta]
     type = CSVDiff
     input = 'kta_bed_simple.i'
