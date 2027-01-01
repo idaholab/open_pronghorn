@@ -32,22 +32,26 @@
   # Boundaries are cut on the reference strip, where the region limits are fixed:
   # inlet = plenum at z = 0, outlet = chamber at z = L, closed_ends = the rest of both ends.
   [inlet]
-    type = ParsedGenerateSideset
+    type = SideSetsAroundSubdomainGenerator
     input = strip
-    combinatorial_geometry = 'y < 1e-9 & x > 4'
-    new_sideset_name = inlet
+    block = 4
+    normal = '0 -1 0'
+    replace = true
+    new_boundary = inlet
   []
   [outlet]
-    type = ParsedGenerateSideset
+    type = SideSetsAroundSubdomainGenerator
     input = inlet
-    combinatorial_geometry = 'y > ${L} - 1e-9 & x < 1'
-    new_sideset_name = outlet
+    block = 0
+    normal = '0 1 0'
+    replace = true
+    new_boundary = outlet
   []
   [closed_ends]
-    type = ParsedGenerateSideset
+    type = RenameBoundaryGenerator
     input = outlet
-    combinatorial_geometry = '(y < 1e-9 & x < 4) | (y > ${L} - 1e-9 & x > 1)'
-    new_sideset_name = closed_ends
+    old_boundary = 'bottom top'
+    new_boundary = 'closed_ends closed_ends'
   []
   [cone]
     type = ParsedNodeTransformGenerator
@@ -78,16 +82,10 @@
     old_boundary = 'left right'
     new_boundary = 'axis outer_wall'
   []
-  # the ends are covered by inlet, outlet and closed_ends
-  [single_names]
-    type = BoundaryDeletionGenerator
-    input = axis
-    boundary_names = 'bottom top'
-  []
   # the porous interfaces of the free channels (boundaries of the channel turbulence)
   [plenum_frit]
     type = SideSetsBetweenSubdomainsGenerator
-    input = single_names
+    input = axis
     primary_block = plenum
     paired_block = cold_frit
     new_boundary = plenum_frit

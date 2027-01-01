@@ -27,31 +27,30 @@
     subdomain_id = '0 1 2 3 4'
   []
   [inlet]
-    type = ParsedGenerateSideset
+    type = SideSetsAroundSubdomainGenerator
     input = strip
-    combinatorial_geometry = 'y < 1e-9 & x > 4'
-    new_sideset_name = inlet
+    block = 4
+    normal = '0 -1 0'
+    replace = true
+    new_boundary = inlet
   []
   [outlet]
-    type = ParsedGenerateSideset
+    type = SideSetsAroundSubdomainGenerator
     input = inlet
-    combinatorial_geometry = 'y > ${L} - 1e-9 & x < 1'
-    new_sideset_name = outlet
+    block = 0
+    normal = '0 1 0'
+    replace = true
+    new_boundary = outlet
   []
   [closed_ends]
-    type = ParsedGenerateSideset
+    type = RenameBoundaryGenerator
     input = outlet
-    combinatorial_geometry = '(y < 1e-9 & x < 4) | (y > ${L} - 1e-9 & x > 1)'
-    new_sideset_name = closed_ends
-  []
-  [ends_only]
-    type = BoundaryDeletionGenerator
-    input = closed_ends
-    boundary_names = 'bottom top'
+    old_boundary = 'bottom top'
+    new_boundary = 'closed_ends closed_ends'
   []
   [extrude]
     type = AdvancedExtruderGenerator
-    input = ends_only
+    input = closed_ends
     direction = '0 0 1'
     heights = 1
     num_layers = ${n_theta}
