@@ -19,6 +19,7 @@ Usage (inside the MOOSE environment):
     python3 validate.py [--exe ../../../open_pronghorn-opt] [--model kta|ergun] [--no-simple]
 Outputs: validation_points.csv, validation_summary.txt, validation.png
 """
+
 import argparse
 import csv
 import os
@@ -67,15 +68,21 @@ def run_moose(exe, input_file, eps, d, u, model, workdir, tag):
     ]
     out = subprocess.run(cmd, capture_output=True, text=True)
     if out.returncode != 0:
-        sys.exit(f"MOOSE failed for {input_file} ({tag}):\n{out.stdout[-3000:]}\n{out.stderr[-3000:]}")
+        sys.exit(
+            f"MOOSE failed for {input_file} ({tag}):\n{out.stdout[-3000:]}\n{out.stderr[-3000:]}"
+        )
     with open(base + ".csv") as f:
         rows = list(csv.DictReader(f))
     return abs(float(rows[-1]["dp"]))
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    parser.add_argument("--exe", default=os.path.join(HERE, "..", "..", "..", "open_pronghorn-opt"))
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawTextHelpFormatter
+    )
+    parser.add_argument(
+        "--exe", default=os.path.join(HERE, "..", "..", "..", "open_pronghorn-opt")
+    )
     parser.add_argument("--model", default="kta", choices=["kta", "ergun"])
     parser.add_argument("--no-simple", action="store_true", help="skip the SIMPLE path")
     args = parser.parse_args()
@@ -92,12 +99,31 @@ def main():
             Re_m = float(row["modified_reynolds"])
             measured = float(row["modified_friction_factor"])
             u = Re_m * MU_AIR * (1 - eps) / (RHO_AIR * d)
-            newton = friction_from_dp(run_moose(args.exe, "packed_bed.i", eps, d, u, args.model, tmp, f"n{i}"), eps, d, u)
+            newton = friction_from_dp(
+                run_moose(
+                    args.exe, "packed_bed.i", eps, d, u, args.model, tmp, f"n{i}"
+                ),
+                eps,
+                d,
+                u,
+            )
             simple = (
                 np.nan
                 if args.no_simple
                 else friction_from_dp(
-                    run_moose(args.exe, "packed_bed_simple.i", eps, d, u, args.model, tmp, f"s{i}"), eps, d, u
+                    run_moose(
+                        args.exe,
+                        "packed_bed_simple.i",
+                        eps,
+                        d,
+                        u,
+                        args.model,
+                        tmp,
+                        f"s{i}",
+                    ),
+                    eps,
+                    d,
+                    u,
                 )
             )
             points.append(
@@ -112,8 +138,10 @@ def main():
                     simple=simple,
                 )
             )
-            print(f"{i + 1:3d}/{len(data)}  d={d:.5f}  Re_m={Re_m:7.0f}  measured={measured:7.0f}  "
-                  f"Newton={newton:8.1f}  SIMPLE={simple:8.1f}")
+            print(
+                f"{i + 1:3d}/{len(data)}  d={d:.5f}  Re_m={Re_m:7.0f}  measured={measured:7.0f}  "
+                f"Newton={newton:8.1f}  SIMPLE={simple:8.1f}"
+            )
 
     keys = list(points[0])
     with open(os.path.join(HERE, "validation_points.csv"), "w", newline="") as f:
@@ -177,16 +205,34 @@ def plot(points, model):
     Re = np.logspace(np.log10(0.8 * min(Re_all)), np.log10(1.2 * max(Re_all)), 100)
     curve = kta(Re) if model == "kta" else ergun(Re)
     ax1.plot(Re, curve, color=muted, lw=2, label=f"{model.upper()} correlation")
-    ax1.fill_between(Re, 0.85 * curve, 1.15 * curve, color=muted, alpha=0.12, lw=0, label="±15 %")
+    ax1.fill_between(
+        Re, 0.85 * curve, 1.15 * curve, color=muted, alpha=0.12, lw=0, label="±15 %"
+    )
     for g, c, m in zip(groups, colors, markers):
         sel = [p for p in points if p["d"] == g]
         D_over_d = sel[0]["D_over_d"]
         Re_g = [p["Re_m"] for p in sel]
-        ax1.plot(Re_g, [p["measured"] for p in sel], m, ms=8, mfc="none", mec=c, mew=1.5,
-                 label=f"data, d = {1000 * g:.2f} mm (D/d = {D_over_d:.1f})")
+        ax1.plot(
+            Re_g,
+            [p["measured"] for p in sel],
+            m,
+            ms=8,
+            mfc="none",
+            mec=c,
+            mew=1.5,
+            label=f"data, d = {1000 * g:.2f} mm (D/d = {D_over_d:.1f})",
+        )
         ax1.plot(Re_g, [p["newton"] for p in sel], m, ms=4, color=c)
-        ax2.plot(Re_g, [100 * (p["newton"] / p["measured"] - 1) for p in sel], m, ms=8, color=c,
-                 mec="#fcfcfb", mew=1, label=f"d = {1000 * g:.2f} mm")
+        ax2.plot(
+            Re_g,
+            [100 * (p["newton"] / p["measured"] - 1) for p in sel],
+            m,
+            ms=8,
+            color=c,
+            mec="#fcfcfb",
+            mew=1,
+            label=f"d = {1000 * g:.2f} mm",
+        )
     ax1.plot([], [], "o", ms=4, color=muted, label="MOOSE (filled)")
     ax1.set_xscale("log")
     ax1.set_yscale("log")
@@ -201,7 +247,9 @@ def plot(points, model):
     ax2.set_xscale("log")
     ax2.set_xlabel("modified Reynolds number Re$_m$", color=ink)
     ax2.set_ylabel("MOOSE / measured − 1 [%]", color=ink)
-    ax2.set_title("Prediction error (band: KTA uncertainty)", color=ink, fontsize=11, loc="left")
+    ax2.set_title(
+        "Prediction error (band: KTA uncertainty)", color=ink, fontsize=11, loc="left"
+    )
     ax2.legend(fontsize=8, frameon=False, labelcolor=ink)
     from matplotlib.ticker import LogLocator, NullFormatter, ScalarFormatter
 

@@ -10,6 +10,7 @@ mdot = Q / (h(3000 K) - h(30 K)) / 37.
 Usage (inside the MOOSE environment):
     python3 check_hydrogen.py [--exe ../../../open_pronghorn-opt]
 """
+
 import argparse
 import csv
 import glob
@@ -28,16 +29,29 @@ P = 7e6
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    parser.add_argument("--exe", default=os.path.join(HERE, "..", "..", "..", "open_pronghorn-opt"))
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawTextHelpFormatter
+    )
+    parser.add_argument(
+        "--exe", default=os.path.join(HERE, "..", "..", "..", "open_pronghorn-opt")
+    )
     args = parser.parse_args()
 
     with tempfile.TemporaryDirectory() as tmp:
         base = os.path.join(tmp, "h2")
         out = subprocess.run(
-            [args.exe, "-i", os.path.join(HERE, "hydrogen_properties.i"), f"p={P}",
-             f"Outputs/file_base={base}", "--color", "off"],
-            capture_output=True, text=True)
+            [
+                args.exe,
+                "-i",
+                os.path.join(HERE, "hydrogen_properties.i"),
+                f"p={P}",
+                f"Outputs/file_base={base}",
+                "--color",
+                "off",
+            ],
+            capture_output=True,
+            text=True,
+        )
         if out.returncode != 0:
             sys.exit(out.stdout[-3000:] + out.stderr[-3000:])
         path = sorted(glob.glob(base + "_props_*.csv"))[-1]
@@ -45,8 +59,16 @@ def main():
             rows = list(csv.DictReader(f))
 
     T = np.array([float(r["T"]) for r in rows])
-    moose = {q: np.array([float(r[q]) for r in rows]) for q in ("rho", "h", "cp", "mu", "k")}
-    python = {"rho": H.rho(T, P), "h": H.h(T), "cp": H.cp(T), "mu": H.mu(T), "k": H.k(T)}
+    moose = {
+        q: np.array([float(r[q]) for r in rows]) for q in ("rho", "h", "cp", "mu", "k")
+    }
+    python = {
+        "rho": H.rho(T, P),
+        "h": H.h(T),
+        "cp": H.cp(T),
+        "mu": H.mu(T),
+        "k": H.k(T),
+    }
     print(f"{len(T)} temperatures from {T.min():g} to {T.max():g} K at {P / 1e6:g} MPa")
     worst = 0.0
     for q in moose:
@@ -61,7 +83,9 @@ def main():
     Q, n_elements = 1e9, 37
     dh = float(H.h(3000.0) - H.h(30.0))
     print(f"\nh(3000 K) - h(30 K) = {dh:.6e} J/kg")
-    print(f"bundle flow Q / dh = {Q / dh:.6f} kg/s, element flow = {Q / dh / n_elements:.6f} kg/s")
+    print(
+        f"bundle flow Q / dh = {Q / dh:.6f} kg/s, element flow = {Q / dh / n_elements:.6f} kg/s"
+    )
     if worst > 1e-10:
         sys.exit(f"FAILED: MOOSE and Python properties differ by {worst:.2e}")
     print("PASSED: MOOSE and Python properties agree to round-off")

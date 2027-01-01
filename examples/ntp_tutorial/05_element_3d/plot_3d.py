@@ -10,6 +10,7 @@ Several runs (e.g. tilt = 0 and tilt = 0.05) can be compared.
 
 Usage: python3 plot_3d.py anchor_3d_out.e[:label] [more.e[:label] ...]  ->  transverse.png
 """
+
 import sys
 
 import matplotlib
@@ -46,10 +47,28 @@ def main():
         th, T_gas = azimuthal(path, "hot_frit", "T_fluid", np.mean)
         th2, T_fuel = azimuthal(path, "fuel_bed", "T_solid", np.max)
         rise = T_gas.mean() - T_IN
-        ax1.plot(th, (T_gas - T_IN) / rise, "-o", color=colors[i % 3], lw=2, ms=6, label=label)
-        ax2.plot(th2, (T_fuel - T_IN) / rise, "-o", color=colors[i % 3], lw=2, ms=6, label=label)
-        print(f"{label}: hot-frit gas {T_gas.min():.0f}..{T_gas.max():.0f} K, "
-              f"fuel max {T_fuel.max():.0f} K")
+        ax1.plot(
+            th,
+            (T_gas - T_IN) / rise,
+            "-o",
+            color=colors[i % 3],
+            lw=2,
+            ms=6,
+            label=label,
+        )
+        ax2.plot(
+            th2,
+            (T_fuel - T_IN) / rise,
+            "-o",
+            color=colors[i % 3],
+            lw=2,
+            ms=6,
+            label=label,
+        )
+        print(
+            f"{label}: hot-frit gas {T_gas.min():.0f}..{T_gas.max():.0f} K, "
+            f"fuel max {T_fuel.max():.0f} K"
+        )
     for ax in (ax1, ax2):
         ax.set_facecolor("#fcfcfb")
         ax.grid(color=grid, lw=0.6)

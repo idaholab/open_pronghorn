@@ -7,6 +7,7 @@ equal axial slices.
 
 Usage: python3 extract_orifice.py [../03_ludewig_anchor/anchor_out.csv] [output.i]
 """
+
 import csv
 import math
 import os
@@ -17,8 +18,16 @@ L = 0.7294
 
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "03_ludewig_anchor", "anchor_out.csv")
-    output = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "orifice_profile_generated.i")
+    path = (
+        sys.argv[1]
+        if len(sys.argv) > 1
+        else os.path.join(HERE, "..", "03_ludewig_anchor", "anchor_out.csv")
+    )
+    output = (
+        sys.argv[2]
+        if len(sys.argv) > 2
+        else os.path.join(HERE, "orifice_profile_generated.i")
+    )
     with open(path) as f:
         row = list(csv.DictReader(f))[-1]
     n = sum(1 for k in row if k.startswith("log_chi_") and k[8:].isdigit())

@@ -9,6 +9,7 @@ The Darcy model has wall friction but no inertia in the plenum; the Navier-Stoke
 
 Usage: python3 compare_cold_flow.py [newton_cold.e simple_cold.e]  ->  cold_flow.png
 """
+
 import sys
 
 import matplotlib
@@ -36,17 +37,35 @@ def main():
     newton = sys.argv[1] if len(sys.argv) > 1 else "newton_cold.e"
     simple = sys.argv[2] if len(sys.argv) > 2 else "simple_cold.e"
     ink, muted, grid = "#0b0b0b", "#52514e", "#e4e3df"
-    colors = {"Darcy-Forchheimer (Newton)": "#2a78d6", "Navier-Stokes (SIMPLE)": "#eb6834"}
-    runs = {"Darcy-Forchheimer (Newton)": (newton, "G_r", "o"), "Navier-Stokes (SIMPLE)": (simple, "G_x", "s")}
+    colors = {
+        "Darcy-Forchheimer (Newton)": "#2a78d6",
+        "Navier-Stokes (SIMPLE)": "#eb6834",
+    }
+    runs = {
+        "Darcy-Forchheimer (Newton)": (newton, "G_r", "o"),
+        "Navier-Stokes (SIMPLE)": (simple, "G_x", "s"),
+    }
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4), constrained_layout=True)
     for label, (path, gvar, marker) in runs.items():
         z, G = axial_profile(path, "cold_frit", gvar)
         zp, p = axial_profile(path, "plenum", "pressure")
-        ax1.plot(1000 * z, -G, "-" + marker, color=colors[label], lw=2, ms=6, label=label)
-        ax2.plot(1000 * zp, (p - 7e6) / 1e3, "-" + marker, color=colors[label], lw=2, ms=6, label=label)
-        print(f"{label}: cold-frit inflow {(-G).min():.2f} .. {(-G).max():.2f} kg/(m2 s), "
-              f"plenum p - p_out {(p.min() - 7e6) / 1e3:.1f} .. {(p.max() - 7e6) / 1e3:.1f} kPa")
+        ax1.plot(
+            1000 * z, -G, "-" + marker, color=colors[label], lw=2, ms=6, label=label
+        )
+        ax2.plot(
+            1000 * zp,
+            (p - 7e6) / 1e3,
+            "-" + marker,
+            color=colors[label],
+            lw=2,
+            ms=6,
+            label=label,
+        )
+        print(
+            f"{label}: cold-frit inflow {(-G).min():.2f} .. {(-G).max():.2f} kg/(m2 s), "
+            f"plenum p - p_out {(p.min() - 7e6) / 1e3:.1f} .. {(p.max() - 7e6) / 1e3:.1f} kPa"
+        )
     for ax in (ax1, ax2):
         ax.set_facecolor("#fcfcfb")
         ax.grid(color=grid, lw=0.6)
