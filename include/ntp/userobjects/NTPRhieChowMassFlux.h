@@ -31,6 +31,9 @@ public:
   void meshChanged() override;
 
 protected:
+  /// Include the jump in the normal momentum predictor at a material interface.
+  const bool _include_predictor_jump;
+
   /// The pressure gradient uses the same normal mobilities as the pressure correction.
   NTPElementGradient * _gradient = nullptr;
 };

@@ -19,7 +19,11 @@ The momentum predictor supplies the same normal mobilities to
 [NTPElementGradient](NTPElementGradient.md). The pressure gradient then uses
 the face pressure consistent with these two resistances. The tests in
 `test/tests/ntp/rhie_chow_series` compare the pressure drop with the analytical
-solution for equal and unequal cell widths.
+solution for equal and unequal cell widths. Set `include_predictor_jump = true`
+to include the difference of the two normal momentum predictors when
+reconstructing the interface pressure for the cell gradient. This option
+leaves the face mass flux formula unchanged. A source in only one layer
+tests both the pressure drop and the uniformity of the cell velocities.
 
 On walls and symmetry planes with a zero normal pressure gradient, the
 coefficient is made isotropic using its normal component. A tangential

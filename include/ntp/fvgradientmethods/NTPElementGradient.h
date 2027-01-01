@@ -36,7 +36,10 @@ public:
   void linkFlowSystem(const RhieChowMassFlux & rc);
 
   /// Update the pressure interpolation with the mobilities from the momentum predictor.
-  void setFaceWeight(const FaceInfo & fi, Real elem_mobility, Real neighbor_mobility);
+  void setFaceWeight(const FaceInfo & fi,
+                     Real elem_mobility,
+                     Real neighbor_mobility,
+                     Real predictor_jump);
 
   /// Discard weights when the flow mesh changes.
   void clearWeights() { _weights.clear(); }
@@ -54,6 +57,10 @@ protected:
   /// Free channels with one-sided velocity gradients at the frit interfaces.
   std::set<SubdomainID> _channel_blocks;
 
-  /// Fraction of the face pressure contributed by the element.
-  std::unordered_map<dof_id_type, Real> _weights;
+  struct FacePressure
+  {
+    Real elem_weight;
+    Real offset;
+  };
+  std::unordered_map<dof_id_type, FacePressure> _weights;
 };

@@ -55,11 +55,15 @@ NTPElementGradient::linkFlowSystem(const RhieChowMassFlux & rc)
 void
 NTPElementGradient::setFaceWeight(const FaceInfo & fi,
                                   const Real elem_mobility,
-                                  const Real neighbor_mobility)
+                                  const Real neighbor_mobility,
+                                  const Real predictor_jump)
 {
   const Real elem_conductance = elem_mobility / (1 - fi.gC());
   const Real neighbor_conductance = neighbor_mobility / fi.gC();
-  _weights[fi.id()] = elem_conductance / (elem_conductance + neighbor_conductance);
+  const Real sum = elem_conductance + neighbor_conductance;
+  // Match -rho H/A - rho M grad(p) on the two half cells. Both predictors
+  // use the normal pointing from the element to its neighbor.
+  _weights[fi.id()] = {elem_conductance / sum, predictor_jump * (fi.dCN() * fi.normal()) / sum};
 }
 
 FVGreenGaussGradient::InternalFaceValues
@@ -76,7 +80,8 @@ NTPElementGradient::internalFaceValues(const FaceInfo & fi,
     const auto it = _weights.find(fi.id());
     if (it != _weights.end())
     {
-      const Real pressure = it->second * elem_value + (1 - it->second) * neighbor_value;
+      const auto & [weight, offset] = it->second;
+      const Real pressure = weight * elem_value + (1 - weight) * neighbor_value + offset;
       return {pressure, pressure};
     }
   }

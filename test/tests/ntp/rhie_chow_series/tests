@@ -21,6 +21,27 @@
     requirement = 'The series interpolation shall preserve the analytical pressure drop and mass '
                   'flow when the thin layer has half the width of the adjacent cell.'
   []
+  [predictor_jump]
+    type = CSVDiff
+    input = 'jump_force.i'
+    csvdiff = 'jump_force_out.csv'
+    abs_zero = 1e-9
+    rel_err = 1e-6
+    max_threads = 1
+    requirement = 'With a momentum source in one of two layers the interface pressure shall '
+                  'recover the imposed cell velocity throughout and the analytical pressure drop.'
+  []
+  [predictor_jump_thin]
+    type = CSVDiff
+    input = 'jump_force.i'
+    cli_args = 'L_B=0.05 Outputs/file_base=jump_thin_out'
+    csvdiff = 'jump_thin_out.csv'
+    abs_zero = 1e-9
+    rel_err = 1e-6
+    max_threads = 1
+    requirement = 'The interface pressure shall recover the imposed velocity and pressure drop '
+                  'when only the thinner layer has a momentum source.'
+  []
   [base]
     type = CSVDiff
     input = 'two_layer.i'

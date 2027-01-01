@@ -14,6 +14,18 @@ p_f = \frac{w_C p_C + w_N p_N}{w_C + w_N}.
 This keeps the large pressure drop of a thin frit out of the free-channel cell.
 Before the first momentum predictor the usual Green-Gauss interpolation applies.
 
+With `include_predictor_jump = true` in the mass flux object, the gradient at
+a change of subdomain also accounts for the two normal momentum predictors.
+Write $h_i = \rho_i(\mathbf H_i/A_i)\cdot\mathbf n$ using the same normal
+from $C$ to $N$. Equating $-h_C-w_C(p_f-p_C)$ and $-h_N-w_N(p_N-p_f)$ gives
+
+\begin{equation}
+p_f = \frac{w_C p_C + w_N p_N + h_N - h_C}{w_C + w_N}.
+\end{equation}
+
+This relation is exact for a one-dimensional series connection. The
+half-cell lengths on a tapered mesh use the projection on the face normal.
+
 When `channel_blocks` is set, each velocity component uses its own cell value
 on a channel to frit face. The velocity jump across the porous interface then
 contributes no shear to the turbulence production. All other variables keep

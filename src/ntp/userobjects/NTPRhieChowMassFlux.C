@@ -26,6 +26,10 @@ InputParameters
 NTPRhieChowMassFlux::validParams()
 {
   InputParameters params = RhieChowMassFlux::validParams();
+  params.addParam<bool>(
+      "include_predictor_jump",
+      false,
+      "Include the jump in rho H/A in the pressure reconstructed at a material interface");
   params.addClassDescription(
       "Rhie-Chow face mass flux of the segregated solvers with the series (half-segment "
       "resistance) face coupling, for steps of many orders of magnitude in the momentum diagonal "
@@ -33,7 +37,8 @@ NTPRhieChowMassFlux::validParams()
   return params;
 }
 
-NTPRhieChowMassFlux::NTPRhieChowMassFlux(const InputParameters & params) : RhieChowMassFlux(params)
+NTPRhieChowMassFlux::NTPRhieChowMassFlux(const InputParameters & params)
+  : RhieChowMassFlux(params), _include_predictor_jump(getParam<bool>("include_predictor_jump"))
 {
 }
 
@@ -102,12 +107,18 @@ NTPRhieChowMassFlux::computeHbyA(bool verbose)
     Real elem_mobility = 0;
     Real neighbor_mobility = 0;
     Real hbya_flux = 0;
+    Real predictor_jump = 0;
+    const bool interface =
+        _include_predictor_jump && fi->elemSubdomainID() != fi->neighborSubdomainID();
     for (const auto i : index_range(_HbyA_raw))
     {
       const Real M_elem = ainv_reader[i](elem_dof);
       const Real M_neighbor = ainv_reader[i](neighbor_dof);
       const Real f_elem = hbya_reader[i](elem_dof) / M_elem;
       const Real f_neighbor = hbya_reader[i](neighbor_dof) / M_neighbor;
+      if (interface)
+        predictor_jump += n(i) * (neighbor_rho * hbya_reader[i](neighbor_dof) -
+                                  elem_rho * hbya_reader[i](elem_dof));
       Ainv(i) = Moose::FV::harmonicInterpolation(
           elem_rho * M_elem, neighbor_rho * M_neighbor, 1 - gc, gc);
       hbya_flux += n(i) * Ainv(i) * ((1 - gc) * f_elem + gc * f_neighbor);
@@ -115,6 +126,7 @@ NTPRhieChowMassFlux::computeHbyA(bool verbose)
       neighbor_mobility += n(i) * n(i) * M_neighbor;
     }
     _HbyA_flux[fi->id()] = hbya_flux;
-    _gradient->setFaceWeight(*fi, elem_rho * elem_mobility, neighbor_rho * neighbor_mobility);
+    _gradient->setFaceWeight(
+        *fi, elem_rho * elem_mobility, neighbor_rho * neighbor_mobility, predictor_jump);
   }
 }
