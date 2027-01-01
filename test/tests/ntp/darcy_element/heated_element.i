@@ -112,11 +112,11 @@ area_in = ${fparse pi * (r5_in^2 - r4_in^2)}
   []
 []
 [ICs]
-  # plenum at the 300 K inlet pressure, falling linearly to p_out in the chamber
+  # Start with a 0.2 MPa pressure drop to avoid zero flow in the first Newton iteration.
   [p_guess]
     type = FunctionIC
     variable = pressure
-    function = '${p_out}'
+    function = '${p_out} + 2e5 * (1 - y / ${L})'
   []
 []
 [Variables]
