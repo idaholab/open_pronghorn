@@ -42,10 +42,13 @@ protected:
   const MooseEnum _pressure_drop_model;
   const MooseEnum _heat_transfer_model;
   const Real _k_solid;
+  const bool _include_gas_conductivity;
   const Real _k_axial_mult;
   const Real _k_radial_mult;
   /// Particle emissivity (0: no radiative conductivity) and the particle temperature
   const Real _emissivity;
+  const MooseEnum _radiation_model;
+  const Moose::Functor<Scalar> & _radiation_fraction;
   const Moose::Functor<Scalar> * const _T_solid;
   /// Coefficient of the gas thermal dispersion conductivity (0: none)
   const Real _dispersion;

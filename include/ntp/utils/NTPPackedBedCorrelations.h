@@ -107,10 +107,8 @@ specificSurface(Real eps, Real d)
 }
 
 /**
- * Radiative conductivity of a packed bed of grey particles (Zehner, Bauer and Schluender,
- * simplified as in VDI Heat Atlas D6.3): k_rad = 4 sigma e / (2 - e) d T^3 [W/(m K)], e the
- * particle emissivity, d the particle diameter, T the particle temperature. Added to the particle
- * conductivity of the bed; it grows with T^3, to about 6 W/(m K) for 0.5 mm particles at 3000 K.
+ * Linearized exchange between two diffuse grey surfaces a particle diameter apart [W/(m K)].
+ * At 3000 K, d = 0.5 mm and emissivity = 0.8 this gives 2.04 W/(m K).
  */
 template <typename T>
 T
@@ -118,6 +116,23 @@ radiativeConductivity(const T & temperature, Real emissivity, Real d)
 {
   constexpr Real sigma = 5.670374419e-8;
   return 4 * sigma * emissivity / (2 - emissivity) * d * temperature * temperature * temperature;
+}
+
+/**
+ * Pronghorn Theory Manual, Eqs. (11.7) and (11.11)-(11.13). Breitbach and Barthels
+ * treat the interior surfaces as black in the direct radiation term. The second path
+ * includes the resistance of the particle in series with the exchange between surfaces.
+ */
+template <typename T>
+T
+packedRadiativeConductivity(
+    const T & temperature, Real emissivity, Real d, Real eps, Real k_solid, bool black_interior)
+{
+  const Real s = std::sqrt(1 - eps);
+  const Real B = 1.25 * std::pow((1 - eps) / eps, 10.0 / 9.0);
+  const T k = radiativeConductivity(temperature, emissivity, d);
+  const T direct = black_interior ? radiativeConductivity(temperature, 1, d) : k;
+  return direct * (1 - s) * eps + k * s * (1 + 1 / B) / (1 + k / k_solid);
 }
 
 /**

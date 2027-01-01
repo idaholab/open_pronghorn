@@ -39,15 +39,24 @@ NTPPackedBedFunctorMaterialTempl<is_ad>::validParams()
   params.addParam<MooseFunctorName>(
       "orifice_multiplier", 1, "Cold-frit orifice multiplier on the pressure drop [-]");
   params.addRequiredParam<Real>("solid_conductivity", "Particle material conductivity [W/(m K)]");
+  params.addParam<bool>("include_gas_conductivity",
+                        true,
+                        "Include the gas contribution in the solid mixture rule. "
+                        "This does not change diffusion in the gas equation.");
   params.addParam<Real>("axial_conductivity_multiplier", 1, "Multiplier on the axial conductivity");
   params.addParam<Real>(
       "radial_conductivity_multiplier", 1, "Multiplier on the radial conductivity");
-  params.addRangeCheckedParam<Real>(
-      "particle_emissivity",
-      0,
-      "particle_emissivity >= 0 & particle_emissivity <= 1",
-      "Emissivity of the particles; > 0 adds the radiative conductivity of the bed "
-      "4 sigma e / (2 - e) d T_s^3 to the particle conductivity");
+  params.addRangeCheckedParam<Real>("particle_emissivity",
+                                    0,
+                                    "particle_emissivity >= 0 & particle_emissivity <= 1",
+                                    "Emissivity of the particles (0 disables radiation)");
+  params.addParam<MooseEnum>(
+      "radiation_model",
+      MooseEnum("parallel_plates zbs breitbach_barthels", "parallel_plates"),
+      "Parallel plates with the directional conductivity multipliers, or isotropic radiation "
+      "between spheres with the Zehner-Schluender or Breitbach-Barthels correlation");
+  params.addParam<MooseFunctorName>(
+      "radiation_fraction", 1, "Fraction of the radiative conductivity for continuation");
   params.addParam<MooseFunctorName>(
       "solid_temperature", "T_solid", "Particle temperature (for the radiative conductivity)");
   params.addRangeCheckedParam<Real>(
@@ -101,9 +110,12 @@ NTPPackedBedFunctorMaterialTempl<is_ad>::NTPPackedBedFunctorMaterialTempl(
     _pressure_drop_model(getParam<MooseEnum>("pressure_drop_model")),
     _heat_transfer_model(getParam<MooseEnum>("heat_transfer_model")),
     _k_solid(getParam<Real>("solid_conductivity")),
+    _include_gas_conductivity(getParam<bool>("include_gas_conductivity")),
     _k_axial_mult(getParam<Real>("axial_conductivity_multiplier")),
     _k_radial_mult(getParam<Real>("radial_conductivity_multiplier")),
     _emissivity(getParam<Real>("particle_emissivity")),
+    _radiation_model(getParam<MooseEnum>("radiation_model")),
+    _radiation_fraction(getFunctor<Scalar>("radiation_fraction")),
     _T_solid(_emissivity > 0 ? &getFunctor<Scalar>("solid_temperature") : nullptr),
     _dispersion(getParam<Real>("dispersion_coefficient")),
     _Re_floor(getParam<Real>("minimum_reynolds")),
@@ -119,6 +131,8 @@ NTPPackedBedFunctorMaterialTempl<is_ad>::NTPPackedBedFunctorMaterialTempl(
     _G_y(isParamValid("mass_flux_y") ? &getFunctor<Scalar>("mass_flux_y") : nullptr),
     _G_z(isParamValid("mass_flux_z") ? &getFunctor<Scalar>("mass_flux_z") : nullptr)
 {
+  if (_radiation_model != "parallel_plates" && _k_solid <= 0)
+    paramError("solid_conductivity", "Radiation between spheres requires positive conductivity.");
   if (bool(_G_x) != bool(_G_y) || (_G_z && !_G_x))
     paramError("mass_flux_x", "Supply the x and y components together with any z component.");
 
@@ -192,9 +206,24 @@ NTPPackedBedFunctorMaterialTempl<is_ad>::NTPPackedBedFunctorMaterialTempl(
       getParam<MooseFunctorName>("kappa_name"),
       [this](const auto & r, const auto & t) -> Vector
       {
-        Scalar k = (1 - _eps) * _k_solid + _eps * _k_fluid(r, t);
+        Scalar k = (1 - _eps) * _k_solid;
+        if (_include_gas_conductivity)
+          k += _eps * _k_fluid(r, t);
         if (_T_solid)
-          k += NTPPackedBed::radiativeConductivity((*_T_solid)(r, t), _emissivity, _d);
+        {
+          const Scalar T = (*_T_solid)(r, t);
+          const Scalar f = _radiation_fraction(r, t);
+          if (_radiation_model != "parallel_plates")
+          {
+            const Scalar k_rad =
+                f *
+                NTPPackedBed::packedRadiativeConductivity(
+                    T, _emissivity, _d, _eps, _k_solid, _radiation_model == "breitbach_barthels");
+            return Vector(
+                _k_radial_mult * k + k_rad, _k_axial_mult * k + k_rad, _k_radial_mult * k + k_rad);
+          }
+          k += f * NTPPackedBed::radiativeConductivity(T, _emissivity, _d);
+        }
         return Vector(_k_radial_mult * k, _k_axial_mult * k, _k_radial_mult * k);
       });
 
