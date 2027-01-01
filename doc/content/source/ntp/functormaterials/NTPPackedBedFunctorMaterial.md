@@ -31,7 +31,7 @@ by twelve fixed-point iterations started from the Ergun value. A small offset in
 the derivative finite where the gradient vanishes. The object outputs the mass mobility vector
 $\rho M$ (`rho_mobility_name`, isotropic) and the superficial speed (`speed_name`).
 
-The interphase coefficient is $\alpha = h a_s$ [W/(m$^3$ K)], with $a_s = 6 (1-\varepsilon)/d$ and
+The interphase coefficient is $\alpha = h a_s$ in W/(m$^3$ K), with $a_s = 6 (1-\varepsilon)/d$ and
 $h = Nu\, k_f / d$. The Nusselt number comes from Achenbach (1995) or KTA 3102.2 with
 $Re = \rho |\mathbf{u}| d / \mu$ (both Reynolds numbers are floored by `minimum_reynolds`). It is recommended to take $|\mathbf{u}|$ from the cell mass flux reconstructed from the face fluxes
 (`mass_flux_x`/`mass_flux_y`/`mass_flux_z`, e.g. from

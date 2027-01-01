@@ -1,7 +1,7 @@
 # NTPDarcyMassFluxFunctorMaterial
 
 `NTPDarcyMassFluxFunctorMaterial` reconstructs the cell superficial mass flux
-$\mathbf{G} = \rho \mathbf{u}$ [kg/(m$^2$ s)] of the Darcy-type flow of the Newton element model from
+$\mathbf{G} = \rho \mathbf{u}$ in kg/(m$^2$ s) of the Darcy-type flow of the Newton element model from
 its face mass fluxes $\dot{m}_f$,
 
 \begin{equation}

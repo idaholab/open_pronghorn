@@ -1,7 +1,7 @@
 # NTPRhieChowMassFluxAux
 
 `NTPRhieChowMassFluxAux` computes one component (`component` = `x`, `y` or `z`) of the cell
-superficial mass flux $\mathbf{G} = \rho \mathbf{u}$ [kg/(m$^2$ s)] of the segregated solvers. It
+superficial mass flux $\mathbf{G} = \rho \mathbf{u}$ in kg/(m$^2$ s) of the segregated solvers. It
 reconstructs $\mathbf{G}$ from the face mass fluxes $\dot{m}_f$ of the Rhie-Chow object
 `rhie_chow_user_object`, the same fluxes the discrete balances use:
 

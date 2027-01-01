@@ -19,7 +19,7 @@ solve the same closure equations.
   `orifice_multiplier`. $B$ depends on $|\mathbf{u}|$, which the segregated iterations lag by one
   iteration.
 - `alpha_name` is the interphase coefficient $h a_s = Nu\, k_f / d \cdot 6 (1-\varepsilon)/d$
-  [W/(m$^3$ K)].
+  in W/(m$^3$ K).
 - `kappa_name` (vector) is the particle conductivity
   $[(1-\varepsilon) k_s + \varepsilon k_f]\,(\chi_r, \chi_z, \chi_r)$, with $y$ the element axis.
   With `particle_emissivity` > 0 it includes the radiative conductivity of the bed, as in

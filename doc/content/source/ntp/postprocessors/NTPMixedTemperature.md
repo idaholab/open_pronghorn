@@ -1,7 +1,7 @@
 # NTPMixedTemperature
 
 `NTPMixedTemperature` computes the mixed-mean (bulk) temperature of a stream from its enthalpy
-flow rate $H$ (`enthalpy_flow`, [W]) and its mass flow rate $\dot{m}$ (`mass_flow`, [kg/s]), both
+flow rate $H$ (`enthalpy_flow`, in W) and its mass flow rate $\dot{m}$ (`mass_flow`, in kg/s), both
 postprocessors, by inverting the fluid properties `fp`:
 
 \begin{equation}

@@ -32,7 +32,7 @@ w_j \leftarrow w_j \left( \frac{\Delta T_j}{\overline{\Delta T}} \right)^{\gamma
 \quad \text{then normalized to } \sum_j w_j = 1,
 \end{equation}
 
-each factor limited to [1/`max_share_change`, `max_share_change`]. $\gamma$ is `share_exponent`;
+each factor between `1/max_share_change` and `max_share_change`. $\gamma$ is `share_exponent`;
 $\gamma = 0$ keeps the power shares. The shares are not corrected while $\overline{\Delta T}$ is below
 `minimum_mean_rise`.
 

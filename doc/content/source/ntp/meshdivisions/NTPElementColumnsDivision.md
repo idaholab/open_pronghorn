@@ -2,7 +2,7 @@
 
 `NTPElementColumnsDivision` divides a cylindrical fuel element into columns: `n_axial` equal
 slices along the element axis between `axial_min` and `axial_max`, times `n_azimuthal` equal
-sectors of the angle range [`theta_min`, `theta_max`] about the axis. Slice $j$ (from `axial_min`)
+sectors of the angle range from `theta_min` to `theta_max` about the axis. Slice $j$ (from `axial_min`)
 and sector $k$ (from `theta_min`) form the division
 
 \begin{equation}

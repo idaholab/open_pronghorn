@@ -7,8 +7,8 @@ quantity $q$ (`carried_quantity`, default 1):
 \int_{\partial \Omega} -(\rho M) \nabla p \cdot \mathbf{n}\; q \, dA .
 \end{equation}
 
-With $q = 1$ the result is the mass flow rate through the boundary [kg/s]. With $q = h$ it is the
-enthalpy flow rate [W]. `variable` is the finite-volume pressure variable and `rho_mobility` the
+With $q = 1$ the result is the mass flow rate through the boundary in kg/s. With $q = h$ it is the
+enthalpy flow rate in W. `variable` is the finite-volume pressure variable and `rho_mobility` the
 diagonal mass mobility. The mass flux uses the same face pressure gradient (including the
 boundary-condition treatment) and the same one-sided mobility as
 [NTPDarcyAdvection](NTPDarcyAdvection.md) on a boundary face. $q$ is taken from the cell inside the domain,
