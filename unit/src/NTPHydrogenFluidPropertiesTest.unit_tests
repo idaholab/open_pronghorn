@@ -1,0 +1,30 @@
+[Tests]
+  [matches_ntp_pbr_ideal_nasa]
+    type = GoogleTest
+    unit_test = NTPHydrogenFluidPropertiesTest.matchesNtpPbrIdealNasa
+    requirement = 'The system shall reproduce the reference hydrogen enthalpy, heat capacity, density, viscosity and conductivity.'
+    design = 'NTPHydrogenFluidProperties.md'
+    issues = '#101'
+  []
+  [thermodynamic_consistency]
+    type = GoogleTest
+    unit_test = NTPHydrogenFluidPropertiesTest.thermodynamicConsistency
+    requirement = 'The system shall satisfy the ideal gas identities and recover the state from the inverse property functions.'
+    design = 'NTPHydrogenFluidProperties.md'
+    issues = '#101'
+  []
+  [derivatives]
+    type = GoogleTest
+    unit_test = NTPHydrogenFluidPropertiesTest.derivatives
+    requirement = 'The system shall compute hydrogen property derivatives consistent with finite differences.'
+    design = 'NTPHydrogenFluidProperties.md'
+    issues = '#101'
+  []
+  [ad_derivatives_propagate]
+    type = GoogleTest
+    unit_test = NTPHydrogenFluidPropertiesTest.adDerivativesPropagate
+    requirement = 'The system shall propagate automatic derivatives through the hydrogen property functions.'
+    design = 'NTPHydrogenFluidProperties.md'
+    issues = '#101'
+  []
+[]

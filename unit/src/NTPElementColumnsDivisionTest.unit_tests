@@ -1,0 +1,23 @@
+[Tests]
+  [slice_major_numbering]
+    type = GoogleTest
+    unit_test = NTPElementColumnsDivision.sliceMajorNumbering
+    requirement = 'The system shall number the azimuthal sectors within each axial slice.'
+    design = 'NTPElementColumnsDivision.md'
+    issues = '#101'
+  []
+  [out_of_range_goes_to_nearest_column]
+    type = GoogleTest
+    unit_test = NTPElementColumnsDivision.outOfRangeGoesToNearestColumn
+    requirement = 'The system shall assign points outside the prescribed range to the nearest column.'
+    design = 'NTPElementColumnsDivision.md'
+    issues = '#101'
+  []
+  [single_sector_is_axial_slicing]
+    type = GoogleTest
+    unit_test = NTPElementColumnsDivision.singleSectorIsAxialSlicing
+    requirement = 'The system shall recover the axial slice index for a single sector.'
+    design = 'NTPElementColumnsDivision.md'
+    issues = '#101'
+  []
+[]
