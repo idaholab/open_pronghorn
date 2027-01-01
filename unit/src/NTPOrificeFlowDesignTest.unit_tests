@@ -1,0 +1,30 @@
+[Tests]
+  [overfed_slice_is_throttled_at_fixed_mean]
+    type = GoogleTest
+    unit_test = NTPOrificeFlowDesign.overfedSliceIsThrottledAtFixedMean
+    requirement = 'The system shall increase the resistance of an overfed slice at fixed geometric mean resistance.'
+    design = 'NTPOrificeFlowDesignAux.md'
+    issues = '#101'
+  []
+  [matched_flows_are_a_fixed_point]
+    type = GoogleTest
+    unit_test = NTPOrificeFlowDesign.matchedFlowsAreAFixedPoint
+    requirement = 'The system shall preserve the resistances when the flow matches the target in each slice.'
+    design = 'NTPOrificeFlowDesignAux.md'
+    issues = '#101'
+  []
+  [reversed_flow_is_opened_by_the_limit]
+    type = GoogleTest
+    unit_test = NTPOrificeFlowDesign.reversedFlowIsOpenedByTheLimit
+    requirement = 'The system shall reduce the resistance by the allowed limit when the flow reverses.'
+    design = 'NTPOrificeFlowDesignAux.md'
+    issues = '#101'
+  []
+  [hot_slice_gets_a_larger_share]
+    type = GoogleTest
+    unit_test = NTPOrificeFlowDesign.hotSliceGetsALargerShare
+    requirement = 'The system shall increase the target flow fraction of a hotter slice.'
+    design = 'NTPOrificeFlowDesignAux.md'
+    issues = '#101'
+  []
+[]

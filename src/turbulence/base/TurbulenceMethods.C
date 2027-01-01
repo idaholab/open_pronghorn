@@ -24,10 +24,11 @@ computeStrainRotationInvariants(const Moose::Functor<Real> & u,
                                 const Moose::Functor<Real> * v,
                                 const Moose::Functor<Real> * w,
                                 const Moose::ElemArg & elem_arg,
-                                const Moose::StateArg & state)
+                                const Moose::StateArg & state,
+                                const unsigned int rz_radial_coord)
 {
   // Reuse the common gradient builder
-  const RankTwoTensor grad_vel = computeVelocityGradient(u, v, w, elem_arg, state);
+  const RankTwoTensor grad_vel = computeVelocityGradient(u, v, w, elem_arg, state, rz_radial_coord);
 
   // Divergence = tr(grad u)
   const Real div_u = grad_vel(0, 0) + grad_vel(1, 1) + grad_vel(2, 2);
@@ -269,7 +270,8 @@ computeVelocityGradient(const Moose::Functor<Real> & u_var,
                         const Moose::Functor<Real> * v_var,
                         const Moose::Functor<Real> * w_var,
                         const Moose::ElemArg & elem_arg,
-                        const Moose::StateArg & state)
+                        const Moose::StateArg & state,
+                        const unsigned int rz_radial_coord)
 {
 
   RankTwoTensor grad_vel; // zero initialization
@@ -287,7 +289,13 @@ computeVelocityGradient(const Moose::Functor<Real> & u_var,
     grad_vel(1, 0) = v_grad(0);
     grad_vel(1, 1) = v_grad(1);
 
-    if (w_var) // Dim > 2
+    if (rz_radial_coord != libMesh::invalid_uint)
+    {
+      // The circumferential strain of an axisymmetric flow without swirl is u_r / r.
+      const auto & ur = rz_radial_coord == 0 ? u_var : *v_var;
+      grad_vel(2, 2) = ur(elem_arg, state) / elem_arg.elem->vertex_average()(rz_radial_coord);
+    }
+    else if (w_var) // Dim > 2
     {
       const auto & w_grad = w_var->gradient(elem_arg, state);
       grad_vel(0, 2) = u_grad(2);

@@ -1,0 +1,56 @@
+[Tests]
+  design = 'NTPRhieChowMassFlux.md NTPElementGradient.md'
+  issues = '#101'
+  [series]
+    type = CSVDiff
+    input = 'two_layer.i'
+    csvdiff = 'two_layer_out.csv'
+    abs_zero = 1e-9
+    max_threads = 1
+    requirement = 'The series Rhie-Chow face coupling shall give the pressure drop of two porous '
+                  'layers in series, one of them one cell thick with a thousand times the drag, to '
+                  'round-off with the SIMPLE algorithm.'
+  []
+  [unequal_widths]
+    type = CSVDiff
+    input = 'two_layer.i'
+    cli_args = 'L_B=0.05 Outputs/file_base=unequal_widths_out'
+    csvdiff = 'unequal_widths_out.csv'
+    abs_zero = 1e-9
+    max_threads = 1
+    requirement = 'The series interpolation shall preserve the analytical pressure drop and mass '
+                  'flow when the thin layer has half the width of the adjacent cell.'
+  []
+  [predictor_jump]
+    type = CSVDiff
+    input = 'jump_force.i'
+    csvdiff = 'jump_force_out.csv'
+    abs_zero = 1e-9
+    rel_err = 1e-6
+    max_threads = 1
+    requirement = 'With a momentum source in one of two layers the interface pressure shall '
+                  'recover the imposed cell velocity throughout and the analytical pressure drop.'
+  []
+  [predictor_jump_thin]
+    type = CSVDiff
+    input = 'jump_force.i'
+    cli_args = 'L_B=0.05 Outputs/file_base=jump_thin_out'
+    csvdiff = 'jump_thin_out.csv'
+    abs_zero = 1e-9
+    rel_err = 1e-6
+    max_threads = 1
+    requirement = 'The interface pressure shall recover the imposed velocity and pressure drop '
+                  'when only the thinner layer has a momentum source.'
+  []
+  [base]
+    type = CSVDiff
+    input = 'two_layer.i'
+    cli_args = 'UserObjects/ins_rhie_chow_interpolator/type=RhieChowMassFlux '
+               'FVGradientMethods/green-gauss/type=FVGreenGaussGradient '
+               'Outputs/file_base=two_layer_base_out'
+    csvdiff = 'two_layer_base_out.csv'
+    max_threads = 1
+    requirement = 'The linear Rhie-Chow face coupling shall be available for comparison, and shall '
+                  'underpredict the pressure drop of the thin high-drag layer.'
+  []
+[]

@@ -96,12 +96,15 @@ struct StrainRotationInvariants
  *  - v == nullptr implies 1D,
  *  - w == nullptr and v != nullptr implies 2D,
  *  - v != nullptr and w != nullptr implies 3D.
+ * In RZ, supply the radial coordinate to include the circumferential strain.
  */
-StrainRotationInvariants computeStrainRotationInvariants(const Moose::Functor<Real> & u,
-                                                         const Moose::Functor<Real> * v,
-                                                         const Moose::Functor<Real> * w,
-                                                         const Moose::ElemArg & elem_arg,
-                                                         const Moose::StateArg & state);
+StrainRotationInvariants
+computeStrainRotationInvariants(const Moose::Functor<Real> & u,
+                                const Moose::Functor<Real> * v,
+                                const Moose::Functor<Real> * w,
+                                const Moose::ElemArg & elem_arg,
+                                const Moose::StateArg & state,
+                                const unsigned int rz_radial_coord = libMesh::invalid_uint);
 
 /// Transport kernels (flux kernels and time derivatives) acting on a variable
 std::vector<const MooseObject *> getTransportKernels(const FEProblemBase & problem,
@@ -309,12 +312,14 @@ void requestVelocityGradients(SubProblem & problem, THREAD_ID tid, const InputPa
  *  - v == nullptr implies 1D,
  *  - w == nullptr and v != nullptr implies 2D,
  *  - v != nullptr and w != nullptr implies 3D.
+ * In RZ, supply the radial coordinate to include the circumferential strain.
  */
 RankTwoTensor computeVelocityGradient(const Moose::Functor<Real> & u,
                                       const Moose::Functor<Real> * v,
                                       const Moose::Functor<Real> * w,
                                       const Moose::ElemArg & elem_arg,
-                                      const Moose::StateArg & state);
+                                      const Moose::StateArg & state,
+                                      const unsigned int rz_radial_coord = libMesh::invalid_uint);
 
 /**
  * Build the non-linear Reynolds stress contribution T_RANS,NL for the

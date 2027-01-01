@@ -94,6 +94,9 @@ kEpsilonTKESourceSink::validParams()
 kEpsilonTKESourceSink::kEpsilonTKESourceSink(const InputParameters & params)
   : LinearFVElementalKernel(params),
     _dim(_subproblem.mesh().dimension()),
+    _rz_radial_coord(getBlockCoordSystem() == Moose::COORD_RZ
+                         ? _subproblem.getAxisymmetricRadialCoord()
+                         : libMesh::invalid_uint),
     _u_var(getFunctor<Real>("u")),
     _v_var(params.isParamValid("v") ? &(getFunctor<Real>("v")) : nullptr),
     _w_var(params.isParamValid("w") ? &(getFunctor<Real>("w")) : nullptr),
@@ -211,9 +214,13 @@ kEpsilonTKESourceSink::kEpsilonTKESourceSink(const InputParameters & params)
       paramError("C_M", "Parameter 'C_M' is only applicable when use_compressibility = true.");
   }
 
-  // Error if using cylindrical coordinates - gradients won't be correct
-  if (getBlockCoordSystem() == Moose::COORD_RZ)
-    mooseError(name(), " is not valid on blocks that use an RZ coordinate system.");
+  if (_rz_radial_coord != libMesh::invalid_uint && (!_v_var || _w_var))
+    mooseError(name(), " requires two velocity components and no swirl in RZ.");
+
+  if (_rz_radial_coord != libMesh::invalid_uint &&
+      (_nonlinear_model != NS::NonlinearConstitutiveRelation::None ||
+       _switches.use_curvature_correction))
+    mooseError(name(), " does not support nonlinear stress or curvature corrections in RZ.");
 
   NS::requestVelocityGradients(_subproblem, _tid, params);
 
@@ -399,7 +406,8 @@ kEpsilonTKESourceSink::computeBulkProduction(const Moose::ElemArg & elem_arg,
   const Real eps = _epsilon(elem_arg, state);
 
   // Strain/rotation invariants and divergence
-  auto inv = NS::computeStrainRotationInvariants(_u_var, _v_var, _w_var, elem_arg, state);
+  auto inv = NS::computeStrainRotationInvariants(
+      _u_var, _v_var, _w_var, elem_arg, state, _rz_radial_coord);
 
   // Baseline shear production G_k
   Real Gk = NS::computeGk(mu_t,
@@ -423,7 +431,8 @@ kEpsilonTKESourceSink::computeBulkProduction(const Moose::ElemArg & elem_arg,
   Real Gnl = 0.0;
   if (_nonlinear_model != NS::NonlinearConstitutiveRelation::None)
   {
-    auto grad_u = NS::computeVelocityGradient(_u_var, _v_var, _w_var, elem_arg, state);
+    auto grad_u =
+        NS::computeVelocityGradient(_u_var, _v_var, _w_var, elem_arg, state, _rz_radial_coord);
     Gnl = NS::computeGnl(_nonlinear_model, grad_u, inv, mu_t, k, eps);
   }
 

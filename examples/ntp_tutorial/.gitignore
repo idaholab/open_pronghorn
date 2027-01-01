@@ -1,0 +1,6 @@
+/suite_logs/
+/suite_results.md
+*.png
+__pycache__/
+/04_navier_stokes/orifice_profile_generated.i
+/01_closures/validation_summary.txt

@@ -1,0 +1,9 @@
+[Tests]
+  [axisymmetric_strain]
+    type = GoogleTest
+    unit_test = TurbulenceMethods.axisymmetricStrain
+    requirement = 'The system shall include the circumferential strain in the velocity divergence and strain invariant for either radial coordinate in RZ.'
+    design = 'kEpsilonTKESourceSink.md'
+    issues = '#101'
+  []
+[]

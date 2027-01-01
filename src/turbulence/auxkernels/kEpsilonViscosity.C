@@ -100,6 +100,9 @@ kEpsilonViscosity::validParams()
 kEpsilonViscosity::kEpsilonViscosity(const InputParameters & params)
   : AuxKernel(params),
     _dim(_subproblem.mesh().dimension()),
+    _rz_radial_coord(getBlockCoordSystem() == Moose::COORD_RZ
+                         ? _subproblem.getAxisymmetricRadialCoord()
+                         : libMesh::invalid_uint),
     _u_var(getFunctor<Real>("u")),
     _v_var(params.isParamValid("v") ? &(getFunctor<Real>("v")) : nullptr),
     _w_var(params.isParamValid("w") ? &(getFunctor<Real>("w")) : nullptr),
@@ -200,9 +203,8 @@ kEpsilonViscosity::kEpsilonViscosity(const InputParameters & params)
                             "Parameter 'A0' is only applicable when 'k_epsilon_variant' is "
                             "'Realizable' or 'RealizableTwoLayer'.");
 
-  // Error if using cylindrical coordinates - gradients won't be correct
-  if (getBlockCoordSystem() == Moose::COORD_RZ)
-    mooseError(name(), " is not valid on blocks that use an RZ coordinate system.");
+  if (_rz_radial_coord != libMesh::invalid_uint && (!_v_var || _w_var))
+    mooseError(name(), " requires two velocity components and no swirl in RZ.");
 
   // Realizable variant needs velocity gradients for strain/rotation invariants
   if (_variant == NS::KEpsilonVariant::Realizable ||
@@ -352,7 +354,8 @@ kEpsilonViscosity::computeValue()
     else if (_variant == NS::KEpsilonVariant::Realizable ||
              _variant == NS::KEpsilonVariant::RealizableTwoLayer)
     {
-      const auto grad_u = NS::computeVelocityGradient(_u_var, _v_var, _w_var, elem_arg, state);
+      const auto grad_u =
+          NS::computeVelocityGradient(_u_var, _v_var, _w_var, elem_arg, state, _rz_radial_coord);
       Cmu_eff = NS::Cmu_realizable(grad_u, k, eps, _A0);
     }
 

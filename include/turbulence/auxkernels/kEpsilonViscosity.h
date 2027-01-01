@@ -42,6 +42,8 @@ protected:
 
   /// The dimension of the domain
   const unsigned int _dim;
+  /// Radial coordinate for axisymmetric flow without swirl
+  const unsigned int _rz_radial_coord;
 
   /// x-velocity
   const Moose::Functor<Real> & _u_var;

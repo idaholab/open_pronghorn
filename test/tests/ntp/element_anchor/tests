@@ -1,0 +1,23 @@
+[Tests]
+  design = 'NTPSliceUniformityConstraint.md NTPDarcyMassFluxFunctorMaterial.md'
+  issues = '#101'
+  [anchor_coarse]
+    type = CSVDiff
+    input = '../tutorial/03_ludewig_anchor/anchor.i
+             ../tutorial/03_ludewig_anchor/continuation.i
+             ../tutorial/03_ludewig_anchor/orifice_implicit.i'
+    cli_args = 'nz=6 log_chi_order=SIXTH t_design=0.2 Executioner/nl_abs_tol=1e-8 Executioner/end_time=0.3
+                Outputs/exodus=false Outputs/csv=false Outputs/results/type=CSV
+                Outputs/results/execute_on=final Outputs/results/file_base=anchor_coarse_out
+                Outputs/file_base=anchor_coarse_out'
+    csvdiff = 'anchor_coarse_out.csv'
+    rel_err = 1e-5
+    min_slots = 2 # Memory for the coupled solve, CIVET job 4493888
+    abs_zero = 1e-9
+    max_parallel = 1
+    max_threads = 1
+    requirement = 'The NTP fuel-element model shall design the cold-frit orifice together with the '
+                  'flow and follow the steady state in the power, with conserved mass and energy, '
+                  'on the coarse tutorial mesh.'
+  []
+[]
