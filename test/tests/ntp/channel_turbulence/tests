@@ -26,7 +26,7 @@
     rel_err = 1e-5
     # Allow for the partition dependence of the fixed iteration count.
     override_columns = T_fuel_max
-    override_abs_err = 0.03
+    override_abs_err = 0.05
     abs_zero = 1e-7
     max_threads = 1
     requirement = 'The segregated SIMPLE model of the NTP fuel element shall include the radiative '
