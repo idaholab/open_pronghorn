@@ -22,7 +22,10 @@ TEST(TurbulenceMethods, axisymmetricStrain)
   Node nodes[] = {Node(1, 3), Node(3, 3), Node(3, 5), Node(1, 5)};
   auto elem = libMesh::Elem::build(libMesh::QUAD4);
   for (const auto i : elem->node_index_range())
+  {
+    nodes[i].set_id(i);
     elem->set_node(i, &nodes[i]);
+  }
 
   Moose::ConstantFunctor<Real> u_value(6), v_value(8);
   const Moose::Functor<Real> u(u_value), v(v_value);
