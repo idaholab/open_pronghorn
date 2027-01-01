@@ -76,6 +76,11 @@ kEpsilonTKEDSourceSink::validParams()
                         "Include the compressible dilatation terms in G_k used by the epsilon "
                         "production. Must match the setting in kEpsilonTKESourceSink. "
                         "(gamma_M acts in the k-equation only.)");
+  params.addParam<MooseFunctorName>(
+      "rapid_distortion_dlnmu_dlnrho",
+      "Supply (d ln mu / d ln rho) at constant entropy to enable the Coleman and Mansour "
+      "rapid spherical distortion correction to the standard epsilon equation. "
+      "For an ideal gas with mu proportional to T^n, supply n (gamma - 1).");
   params.addParam<bool>("use_curvature_correction",
                         false,
                         "Apply the Arolla & Durbin (2013) curvature / rotation correction factor "
@@ -159,6 +164,9 @@ kEpsilonTKEDSourceSink::kEpsilonTKEDSourceSink(const InputParameters & params)
     _g(getParam<RealVectorValue>("gravity")),
     _T_functor(params.isParamValid("temperature") ? &(getFunctor<Real>("temperature")) : nullptr),
     _beta_functor(params.isParamValid("beta") ? &(getFunctor<Real>("beta")) : nullptr),
+    _rapid_distortion_dlnmu_dlnrho(params.isParamValid("rapid_distortion_dlnmu_dlnrho")
+                                       ? &getFunctor<Real>("rapid_distortion_dlnmu_dlnrho")
+                                       : nullptr),
     _wall_distance_functor(
         params.isParamValid("wall_distance") ? &(getFunctor<Real>("wall_distance")) : nullptr),
     _two_layer_lambda(params.isParamValid("two_layer_lambda")
@@ -183,6 +191,12 @@ kEpsilonTKEDSourceSink::kEpsilonTKEDSourceSink(const InputParameters & params)
   const bool is_two_layer = _two_layer;
 
   const bool is_low_re = (_variant == NS::KEpsilonVariant::StandardLowRe);
+
+  if (_rapid_distortion_dlnmu_dlnrho &&
+      (_variant != NS::KEpsilonVariant::Standard || !_switches.use_compressibility))
+    paramError("rapid_distortion_dlnmu_dlnrho",
+               "The rapid distortion correction requires the Standard variant and "
+               "use_compressibility = true.");
 
   // Helper: "user explicitly set this parameter"
   auto user_set = [&](const std::string & pname) { return params.isParamSetByUser(pname); };
@@ -471,9 +485,21 @@ kEpsilonTKEDSourceSink::computeBulkProductionRHS(const Moose::ElemArg & elem_arg
                                                  const Moose::StateArg & state)
 {
   // Production term C1_eps * Pe / T_e (per unit volume)
-  const Real Pe = computeBulkPe(elem_arg, state);
+  const auto inv = NS::computeStrainRotationInvariants(
+      _u_var, _v_var, _w_var, elem_arg, state, _rz_radial_coord);
+  const Real Pe = computeBulkPe(elem_arg, state, inv);
   const Real Te = computeTimeScale(elem_arg, state);
   Real production = _C1_eps * Pe / std::max(Te, 1e-20);
+
+  if (_rapid_distortion_dlnmu_dlnrho)
+  {
+    // Coleman and Mansour (1991), Eqs. (10) and (17). For spherical distortion,
+    // G_k already contributes -2 C1_eps / 3 to the coefficient of rho epsilon div u.
+    const Real exponent = (*_rapid_distortion_dlnmu_dlnrho)(elem_arg, state);
+    const Real eps = _var.getElemValue(*_current_elem_info, state);
+    production +=
+        ((2.0 * _C1_eps - 1.0) / 3.0 - exponent) * _rho(elem_arg, state) * eps * inv.div_u;
+  }
 
   // Realizable: the shear production of epsilon is rho C1 S eps rather than C1_eps G_k / T_e
   if (_variant == NS::KEpsilonVariant::Realizable ||
@@ -608,17 +634,14 @@ kEpsilonTKEDSourceSink::computeWallEpsilon(const Moose::ElemArg & elem_arg,
 
 Real
 kEpsilonTKEDSourceSink::computeBulkPe(const Moose::ElemArg & elem_arg,
-                                      const Moose::StateArg & state)
+                                      const Moose::StateArg & state,
+                                      const NS::StrainRotationInvariants & inv)
 {
   const Real rho = _rho(elem_arg, state);
   const Real mu = _mu(elem_arg, state);
   const Real mu_t = _mu_t(elem_arg, state);
   const Real k = _k(elem_arg, state);
   const Real eps = _var.getElemValue(*_current_elem_info, state);
-
-  // Invariants of strain, rotation and divergence
-  auto inv = NS::computeStrainRotationInvariants(
-      _u_var, _v_var, _w_var, elem_arg, state, _rz_radial_coord);
 
   // Shear production G_k
   Real Gk = NS::computeGk(mu_t,

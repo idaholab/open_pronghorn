@@ -122,6 +122,8 @@ protected:
   const Moose::Functor<Real> * _T_functor;
   /// Optional functor: thermal expansion coefficient beta(T)
   const Moose::Functor<Real> * _beta_functor;
+  /// Isentropic logarithmic derivative of dynamic viscosity for rapid spherical distortion.
+  const Moose::Functor<Real> * _rapid_distortion_dlnmu_dlnrho;
   /// Optional functor: wall distance d (used for Yap and low-Re G')
   const Moose::Functor<Real> * _wall_distance_functor;
 
@@ -168,7 +170,9 @@ protected:
    * the RHS. For the realizable variants it excludes the shear production, which is
    * computeRealizableShearProduction(). It also excludes the Yap source (computeYapSource()).
    */
-  Real computeBulkPe(const Moose::ElemArg & elem_arg, const Moose::StateArg & state);
+  Real computeBulkPe(const Moose::ElemArg & elem_arg,
+                     const Moose::StateArg & state,
+                     const NS::StrainRotationInvariants & inv);
 
   /**
    * Shear production of epsilon in the realizable variants, f_c rho C1 S eps with
