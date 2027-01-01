@@ -167,7 +167,7 @@ protected:
 
   const Real _molar_mass;
   const Real _R_specific;
-  const NASA7::SpeciesData & _data;
+  const NASA7::SpeciesData _data;
   const Real _mu_0;
   const Real _T_mu_0;
   const Real _S_mu;

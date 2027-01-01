@@ -38,6 +38,8 @@ public:
 
   NTPDarcyAdvection(const InputParameters & params);
 
+  using NTPDarcyFluxInterface::computeJacobian;
+  using NTPDarcyFluxInterface::computeResidual;
   void computeResidual(const FaceInfo & fi) override;
   void computeJacobian(const FaceInfo & fi) override;
 

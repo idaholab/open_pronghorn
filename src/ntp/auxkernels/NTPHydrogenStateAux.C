@@ -88,7 +88,7 @@ NTPHydrogenStateAux::computeValue()
   // H2 -> 2 H. GRI-Mech 3.0, atomic hydrogen above 1000 K, reference pressure 1 atm.
   // Continue cp at 3500 K as for the molecular gas. Temperatures above the fit
   // can occur on the way to the steady solution.
-  const auto & h2 = NASA7::speciesData("H2");
+  static const auto h2 = NASA7::speciesData("H2");
   const Real Tc = std::min(T, Real(3500));
   const Real cp = NASA7::cpOverR(h2, Tc);
   const Real hm = Tc * NASA7::hOverRT(h2, Tc) + cp * (T - Tc);
